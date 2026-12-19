@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>MetroDAG algorithm and constraints</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">MetroDAG algorithm and constraints</h1>
+
+
+
+<div id="reading-this-guide" class="section level2">
+<h2>Reading this guide</h2>
+<p>This is the technical companion to the workflow guides. Start with <a href="metrodag.html">Getting started</a> to create a graph, <a href="analysis-views.html">Variables and analysis views</a> to annotate
+it, or <a href="publication.html">Preparing figures for publication</a>
+to choose output settings. The sections below document the
+implementation and its constraints in detail.</p>
+</div>
+<div id="from-a-graph-to-a-figure" class="section level2">
+<h2>From a graph to a figure</h2>
+<p>Weakly connected components are laid out independently and packed by
+their routed extents. Explicit user ranks retain alignment across
+components. Route refinement caches unchanged obstacles and compares
+numeric unit-grid keys, reducing repeated work without changing its
+acceptance criteria.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(metrodag)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>g <span class="ot">&lt;-</span> <span class="fu">metrodag_examples</span>(<span class="st">&quot;causal&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">metro_dag</span>(g, <span class="at">exposure =</span> <span class="st">&quot;X&quot;</span>, <span class="at">outcome =</span> <span class="st">&quot;Y&quot;</span>, <span class="at">unobserved =</span> <span class="st">&quot;U&quot;</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>p</span></code></pre></div>
+<div class="figure" style="text-align: center">
+<img role="img" aria-label="Publication defaults with explicitly supplied variable roles." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnID8+CjxzdmcgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyB4bWxuczp4bGluaz0naHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluaycgd2lkdGg9JzUwNC4wMHB0JyBoZWlnaHQ9JzM2MC4wMHB0JyB2aWV3Qm94PScwIDAgNTA0LjAwIDM2MC4wMCc+CjxnIGNsYXNzPSdzdmdsaXRlJz4KPGRlZnM+CiAgPHN0eWxlIHR5cGU9J3RleHQvY3NzJz48IVtDREFUQVsKICAgIC5zdmdsaXRlIGxpbmUsIC5zdmdsaXRlIHBvbHlsaW5lLCAuc3ZnbGl0ZSBwb2x5Z29uLCAuc3ZnbGl0ZSBwYXRoLCAuc3ZnbGl0ZSByZWN0LCAuc3ZnbGl0ZSBjaXJjbGUgewogICAgICBmaWxsOiBub25lOwogICAgICBzdHJva2U6ICMwMDAwMDA7CiAgICAgIHN0cm9rZS1saW5lY2FwOiByb3VuZDsKICAgICAgc3Ryb2tlLWxpbmVqb2luOiByb3VuZDsKICAgICAgc3Ryb2tlLW1pdGVybGltaXQ6IDEwLjAwOwogICAgfQogICAgLnN2Z2xpdGUgdGV4dCB7CiAgICAgIHdoaXRlLXNwYWNlOiBwcmU7CiAgICB9CiAgICAuc3ZnbGl0ZSBnLmdseXBoZ3JvdXAgcGF0aCB7CiAgICAgIGZpbGw6IGluaGVyaXQ7CiAgICAgIHN0cm9rZTogbm9uZTsKICAgIH0KICBdXT48L3N0eWxlPgo8L2RlZnM+CjxyZWN0IHdpZHRoPScxMDAlJyBoZWlnaHQ9JzEwMCUnIHN0eWxlPSdzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7Jy8+CjxkZWZzPgogIDxjbGlwUGF0aCBpZD0nY3BNQzR3TUh3MU1EUXVNREI4TUM0d01Id3pOakF1TURBPSc+CiAgICA8cmVjdCB4PScwLjAwJyB5PScwLjAwJyB3aWR0aD0nNTA0LjAwJyBoZWlnaHQ9JzM2MC4wMCcgLz4KICA8L2NsaXBQYXRoPgo8L2RlZnM+CjxnIGNsaXAtcGF0aD0ndXJsKCNjcE1DNHdNSHcxTURRdU1EQjhNQzR3TUh3ek5qQXVNREE9KSc+CjwvZz4KPGRlZnM+CiAgPGNsaXBQYXRoIGlkPSdjcE1DNHdNSHcxTURRdU1EQjhOREl1TlROOE16RTNMalEzJz4KICAgIDxyZWN0IHg9JzAuMDAnIHk9JzQyLjUzJyB3aWR0aD0nNTA0LjAwJyBoZWlnaHQ9JzI3NC45NScgLz4KICA8L2NsaXBQYXRoPgo8L2RlZnM+CjxnIGNsaXAtcGF0aD0ndXJsKCNjcE1DNHdNSHcxTURRdU1EQjhOREl1TlROOE16RTNMalEzKSc+CjxyZWN0IHg9JzAuMDAnIHk9JzQyLjUzJyB3aWR0aD0nNTA0LjAwJyBoZWlnaHQ9JzI3NC45NScgc3R5bGU9J3N0cm9rZS13aWR0aDogMC4wMDsgc3Ryb2tlOiBub25lOyBmaWxsOiAjRkZGRkZGOycgLz4KPC9nPgo8ZyBjbGlwLXBhdGg9J3VybCgjY3BNQzR3TUh3MU1EUXVNREI4TUM0d01Id3pOakF1TURBPSknPgo8cmVjdCB4PScxNC4xNycgeT0nNTYuNzAnIHdpZHRoPSc0NzUuNjUnIGhlaWdodD0nMjAzLjg1JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjAwOyBzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7JyAvPgo8cG9seWxpbmUgcG9pbnRzPScxNzEuMTMsOTQuNzQgMTg0LjA1LDEwNy42NiAyMDEuMDQsMTI0LjY1IDIxOC4wMiwxNDEuNjQgMjI3LjE3LDE1MC43OCAyMzAuNjQsMTU0LjI1ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTcxLjEzLDk0Ljc0IDE4NC4wNSwxMDcuNjYgMjAxLjA0LDEyNC42NSAyMTguMDIsMTQxLjY0IDIyNy4xNywxNTAuNzggMjMwLjY0LDE1NC4yNSAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzE3Mi44Miw5MC42NyAxODQuMDUsOTAuNjcgMjAxLjA0LDkwLjY3IDIxOC4wMiw5MC42NyAyMzUuMDEsOTAuNjcgMjUyLjAwLDkwLjY3IDI2OC45OSw5MC42NyAyODUuOTgsOTAuNjcgMzAyLjk2LDkwLjY3IDMxOS45NSw5MC42NyAzMzYuOTQsOTAuNjcgMzUzLjkzLDEwNy42NiAzNzAuOTEsMTI0LjY1IDM4Ny45MCwxNDEuNjQgMzk3LjA1LDE1MC43OCA0MDAuNTIsMTU0LjI1ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTcyLjgyLDkwLjY3IDE4NC4wNSw5MC42NyAyMDEuMDQsOTAuNjcgMjE4LjAyLDkwLjY3IDIzNS4wMSw5MC42NyAyNTIuMDAsOTAuNjcgMjY4Ljk5LDkwLjY3IDI4NS45OCw5MC42NyAzMDIuOTYsOTAuNjcgMzE5Ljk1LDkwLjY3IDMzNi45NCw5MC42NyAzNTMuOTMsMTA3LjY2IDM3MC45MSwxMjQuNjUgMzg3LjkwLDE0MS42NCAzOTcuMDUsMTUwLjc4IDQwMC41MiwxNTQuMjUgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7JyAvPgo8cG9seWxpbmUgcG9pbnRzPSczMDguNzIsMTU4LjYyIDMxOS45NSwxNTguNjIgMzM2Ljk0LDE1OC42MiAzNTMuOTMsMTU4LjYyIDM3MC45MSwxNTguNjIgMzg3LjkwLDE1OC42MiAzOTMuODAsMTU4LjYyIDM5OC43MSwxNTguNjIgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAzLjU0OyBzdHJva2U6ICNGRkZGRkY7JyAvPgo8cG9seWxpbmUgcG9pbnRzPSczMDguNzIsMTU4LjYyIDMxOS45NSwxNTguNjIgMzM2Ljk0LDE1OC42MiAzNTMuOTMsMTU4LjYyIDM3MC45MSwxNTguNjIgMzg3LjkwLDE1OC42MiAzOTMuODAsMTU4LjYyIDM5OC43MSwxNTguNjIgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7JyAvPgo8cG9seWxpbmUgcG9pbnRzPScxNzEuMTMsMjIyLjUxIDE4NC4wNSwyMDkuNTkgMjAxLjA0LDE5Mi42MCAyMTguMDIsMTc1LjYxIDIyNy4xNywxNjYuNDcgMjMwLjY0LDE2Mi45OSAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzE3MS4xMywyMjIuNTEgMTg0LjA1LDIwOS41OSAyMDEuMDQsMTkyLjYwIDIxOC4wMiwxNzUuNjEgMjI3LjE3LDE2Ni40NyAyMzAuNjQsMTYyLjk5ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTcyLjgyLDIyNi41OCAxODQuMDUsMjI2LjU4IDIwMS4wNCwyMjYuNTggMjE4LjAyLDIyNi41OCAyMzUuMDEsMjI2LjU4IDI1Mi4wMCwyMjYuNTggMjY4Ljk5LDIyNi41OCAyODUuOTgsMjI2LjU4IDMwMi45NiwyMjYuNTggMzE5Ljk1LDIyNi41OCAzMzYuOTQsMjI2LjU4IDM1My45MywyMDkuNTkgMzcwLjkxLDE5Mi42MCAzODcuOTAsMTc1LjYxIDM5Ny4wNSwxNjYuNDcgNDAwLjUyLDE2Mi45OSAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzE3Mi44MiwyMjYuNTggMTg0LjA1LDIyNi41OCAyMDEuMDQsMjI2LjU4IDIxOC4wMiwyMjYuNTggMjM1LjAxLDIyNi41OCAyNTIuMDAsMjI2LjU4IDI2OC45OSwyMjYuNTggMjg1Ljk4LDIyNi41OCAzMDIuOTYsMjI2LjU4IDMxOS45NSwyMjYuNTggMzM2Ljk0LDIyNi41OCAzNTMuOTMsMjA5LjU5IDM3MC45MSwxOTIuNjAgMzg3LjkwLDE3NS42MSAzOTcuMDUsMTY2LjQ3IDQwMC41MiwxNjIuOTkgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7JyAvPgo8cG9seWxpbmUgcG9pbnRzPScxMDMuMTgsMTIwLjU4IDExNi4xMCwxMDcuNjYgMTMzLjA5LDkwLjY3IDE1MC4wNyw5MC42NyAxNTUuNjQsOTAuNjcgMTYxLjMxLDkwLjY3ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTAzLjE4LDEyMC41OCAxMTYuMTAsMTA3LjY2IDEzMy4wOSw5MC42NyAxNTAuMDcsOTAuNjcgMTU1LjY0LDkwLjY3IDE2MS4zMSw5MC42NyAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgc3Ryb2tlLWRhc2hhcnJheTogNi44MCw2LjgwOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTAzLjE4LDEyOC43MiAxMTYuMTAsMTQxLjY0IDEzMy4wOSwxNTguNjIgMTUwLjA3LDE1OC42MiAxNjcuMDYsMTU4LjYyIDE4NC4wNSwxNTguNjIgMjAxLjA0LDE1OC42MiAyMTguMDIsMTU4LjYyIDIyMy45MiwxNTguNjIgMjI4LjgzLDE1OC42MiAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzEwMy4xOCwxMjguNzIgMTE2LjEwLDE0MS42NCAxMzMuMDksMTU4LjYyIDE1MC4wNywxNTguNjIgMTY3LjA2LDE1OC42MiAxODQuMDUsMTU4LjYyIDIwMS4wNCwxNTguNjIgMjE4LjAyLDE1OC42MiAyMjMuOTIsMTU4LjYyIDIyOC44MywxNTguNjIgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7IHN0cm9rZS1kYXNoYXJyYXk6IDYuODAsNi44MDsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzI0MS4xOSwxNTguNjIgMjUyLjAwLDE1OC42MiAyNjguOTksMTU4LjYyIDI4NS45OCwxNTguNjIgMjkxLjU0LDE1OC42MiAyOTcuMjEsMTU4LjYyICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMjQxLjE5LDE1OC42MiAyNTIuMDAsMTU4LjYyIDI2OC45OSwxNTguNjIgMjg1Ljk4LDE1OC42MiAyOTEuNTQsMTU4LjYyIDI5Ny4yMSwxNTguNjIgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7JyAvPgo8cG9seWdvbiBwb2ludHM9JzIzMC42NCwxNTQuMjUgMjI4Ljk2LDE0OS42NCAyMjYuMDMsMTUyLjU4ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOyBmaWxsOiAjNTg2MzZEOycgLz4KPHBvbHlnb24gcG9pbnRzPSc0MDAuNTIsMTU0LjI1IDM5OC44NCwxNDkuNjQgMzk1LjkxLDE1Mi41OCAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgZmlsbDogIzU4NjM2RDsnIC8+Cjxwb2x5Z29uIHBvaW50cz0nMzk4LjcxLDE1OC42MiAzOTQuMjYsMTU2LjU1IDM5NC4yNiwxNjAuNzAgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7IGZpbGw6ICM1ODYzNkQ7JyAvPgo8cG9seWdvbiBwb2ludHM9JzIzMC42NCwxNjIuOTkgMjI2LjAzLDE2NC42NyAyMjguOTYsMTY3LjYxICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOyBmaWxsOiAjNTg2MzZEOycgLz4KPHBvbHlnb24gcG9pbnRzPSc0MDAuNTIsMTYyLjk5IDM5NS45MSwxNjQuNjcgMzk4Ljg0LDE2Ny42MSAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgZmlsbDogIzU4NjM2RDsnIC8+Cjxwb2x5Z29uIHBvaW50cz0nMTYxLjMxLDkwLjY3IDE1Ni4xNyw4OC4yOCAxNTYuMTcsOTMuMDcgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7IGZpbGw6ICM1ODYzNkQ7JyAvPgo8cG9seWdvbiBwb2ludHM9JzIyOC44MywxNTguNjIgMjI0LjM4LDE1Ni41NSAyMjQuMzgsMTYwLjcwICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOyBmaWxsOiAjNTg2MzZEOycgLz4KPHBvbHlnb24gcG9pbnRzPScyOTcuMjEsMTU4LjYyIDI5Mi4wNywxNTYuMjMgMjkyLjA3LDE2MS4wMiAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgZmlsbDogIzU4NjM2RDsnIC8+CjxjaXJjbGUgY3g9JzE2Ny4wNicgY3k9JzkwLjY3JyByPSc0LjI1JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjAyOyBzdHJva2U6ICMzNDQyNEQ7IGZpbGw6ICNGRkZGRkY7JyAvPgo8Y2lyY2xlIGN4PScyMzUuMDEnIGN5PScxNTguNjInIHI9JzQuNjgnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMDI7IHN0cm9rZTogIzAwNzJCMjsgZmlsbDogIzAwNzJCMjsnIC8+CjxjaXJjbGUgY3g9JzQwNC44OScgY3k9JzE1OC42Micgcj0nNC42OCcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4wMjsgc3Ryb2tlOiAjRDU1RTAwOyBmaWxsOiAjRDU1RTAwOycgLz4KPGNpcmNsZSBjeD0nMzAyLjk2JyBjeT0nMTU4LjYyJyByPSc0LjI1JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjAyOyBzdHJva2U6ICMzNDQyNEQ7IGZpbGw6ICNGRkZGRkY7JyAvPgo8Y2lyY2xlIGN4PSc5OS4xMScgY3k9JzEyNC42NScgcj0nNC4yNScgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4wMjsgc3Ryb2tlOiAjMzQ0MjREOyBzdHJva2UtZGFzaGFycmF5OiA1LjQ0LDUuNDQ7IGZpbGw6ICNGRkZGRkY7JyAvPgo8Y2lyY2xlIGN4PScxNjcuMDYnIGN5PScyMjYuNTgnIHI9JzQuMjUnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMDI7IHN0cm9rZTogIzM0NDI0RDsgZmlsbDogI0ZGRkZGRjsnIC8+Cjx0ZXh0IHg9JzE2Ny4wNicgeT0nODIuNTEnIHRleHQtYW5jaG9yPSdtaWRkbGUnIHN0eWxlPSdmb250LXNpemU6IDkuMTBweDtmaWxsOiAjMjQyOTJFOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzYuNTZweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5DPC90ZXh0Pgo8dGV4dCB4PScyNDAuODInIHk9JzE1MC4wNCcgdGV4dC1hbmNob3I9J21pZGRsZScgc3R5bGU9J2ZvbnQtc2l6ZTogOS4xMHB4O2ZpbGw6ICMyNDI5MkU7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nNi4wNnB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPlg8L3RleHQ+Cjx0ZXh0IHg9JzQxNi41MScgeT0nMTYxLjg4JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBzdHlsZT0nZm9udC1zaXplOiA5LjEwcHg7ZmlsbDogIzI0MjkyRTsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSc2LjA2cHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+WTwvdGV4dD4KPHRleHQgeD0nMzAyLjk2JyB5PScxNTAuNDYnIHRleHQtYW5jaG9yPSdtaWRkbGUnIHN0eWxlPSdmb250LXNpemU6IDkuMTBweDtmaWxsOiAjMjQyOTJFOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzcuNThweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5NPC90ZXh0Pgo8dGV4dCB4PSc4Ny42NycgeT0nMTI3LjkwJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBzdHlsZT0nZm9udC1zaXplOiA5LjEwcHg7ZmlsbDogIzI0MjkyRTsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSc2LjU2cHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+VTwvdGV4dD4KPHRleHQgeD0nMTY3LjA2JyB5PScyNDEuMjUnIHRleHQtYW5jaG9yPSdtaWRkbGUnIHN0eWxlPSdmb250LXNpemU6IDkuMTBweDtmaWxsOiAjMjQyOTJFOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzYuMDZweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5TPC90ZXh0Pgo8cmVjdCB4PScxOTEuNTcnIHk9JzI3Ni4xNCcgd2lkdGg9JzExLjM0JyBoZWlnaHQ9JzExLjM0JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjAwOyBzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7JyAvPgo8Y2lyY2xlIGN4PScxOTcuMjQnIGN5PScyODEuODEnIHI9JzMuMjYnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuNjA7IHN0cm9rZTogIzAwNzJCMjsgZmlsbDogIzAwNzJCMjsnIC8+CjxyZWN0IHg9JzI1My40MycgeT0nMjc2LjE0JyB3aWR0aD0nMTEuMzQnIGhlaWdodD0nMTEuMzQnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuMDA7IHN0cm9rZTogbm9uZTsgZmlsbDogI0ZGRkZGRjsnIC8+CjxjaXJjbGUgY3g9JzI1OS4xMCcgY3k9JzI4MS44MScgcj0nMy4yNicgc3R5bGU9J3N0cm9rZS13aWR0aDogMC42MDsgc3Ryb2tlOiAjRDU1RTAwOyBmaWxsOiAjRDU1RTAwOycgLz4KPHJlY3QgeD0nMTkxLjU3JyB5PScyOTEuOTYnIHdpZHRoPScxMS4zNCcgaGVpZ2h0PScxMS4zNCcgc3R5bGU9J3N0cm9rZS13aWR0aDogMC4wMDsgc3Ryb2tlOiBub25lOyBmaWxsOiAjRkZGRkZGOycgLz4KPGNpcmNsZSBjeD0nMTk3LjI0JyBjeT0nMjk3LjYzJyByPSczLjI2JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjYwOyBzdHJva2U6ICMzNDQyNEQ7IGZpbGw6ICNGRkZGRkY7JyAvPgo8cmVjdCB4PScyNTMuNDMnIHk9JzI5MS45Nicgd2lkdGg9JzExLjM0JyBoZWlnaHQ9JzExLjM0JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjAwOyBzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7JyAvPgo8Y2lyY2xlIGN4PScyNTkuMTAnIGN5PScyOTcuNjMnIHI9JzMuMjYnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuNjA7IHN0cm9rZTogIzM0NDI0RDsgc3Ryb2tlLWRhc2hhcnJheTogNC4wMCw0LjAwOyBmaWxsOiAjRkZGRkZGOycgLz4KPHRleHQgeD0nMjA3LjM5JyB5PScyODQuNjgnIHN0eWxlPSdmb250LXNpemU6IDguMDBweDsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSczMy44M3B4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPkV4cG9zdXJlPC90ZXh0Pgo8dGV4dCB4PScyNjkuMjYnIHk9JzI4NC42OCcgc3R5bGU9J2ZvbnQtc2l6ZTogOC4wMHB4OyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzMyLjQ3cHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+T3V0Y29tZTwvdGV4dD4KPHRleHQgeD0nMjA3LjM5JyB5PSczMDAuNTAnIHN0eWxlPSdmb250LXNpemU6IDguMDBweDsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSczNC43MHB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPk9ic2VydmVkPC90ZXh0Pgo8dGV4dCB4PScyNjkuMjYnIHk9JzMwMC41MCcgc3R5bGU9J2ZvbnQtc2l6ZTogOC4wMHB4OyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzQzLjE3cHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+VW5vYnNlcnZlZDwvdGV4dD4KPC9nPgo8L2c+Cjwvc3ZnPgo=" alt="Publication defaults with explicitly supplied variable roles." />
+<p class="caption">
+Publication defaults with explicitly supplied variable roles.
+</p>
+</div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">save_metro_dag</span>(<span class="st">&quot;dag.pdf&quot;</span>, p)       <span class="co"># 180 mm wide; automatic height</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">save_metro_dag</span>(<span class="st">&quot;dag.svg&quot;</span>, p)       <span class="co"># vector artwork</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="fu">save_metro_dag</span>(<span class="st">&quot;dag.png&quot;</span>, p)       <span class="co"># 600 dpi</span></span></code></pre></div>
+<p>Node names remain the graph identifiers. A named <code>labels</code>
+vector or the igraph <code>label</code> attribute supplies readable
+display text. Roles are display annotations provided by the analyst;
+plotting does not identify adjustment sets.</p>
+<div id="graph-input-compatibility" class="section level3">
+<h3>Graph input compatibility</h3>
+<p><code>metro_graph(nodes, edges)</code> constructs a graph from
+explicit node and edge tables. <code>nodes$name</code> defines all
+variables, including isolates; <code>edges$from</code> and
+<code>edges$to</code> must refer to those identifiers. Labels and
+explicit <code>role</code> attributes are retained.
+<code>metro_graph_from_adjacency()</code> accepts a named dense binary
+matrix: row A, column B equal to 1 means A -&gt; B. Rows and columns can
+be ordered independently. Direct two-column matrix inputs remain edge
+lists.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>nodes <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">name =</span> <span class="fu">c</span>(<span class="st">&quot;X&quot;</span>, <span class="st">&quot;Y&quot;</span>, <span class="st">&quot;I&quot;</span>),</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="at">label =</span> <span class="fu">c</span>(<span class="st">&quot;Exposure&quot;</span>, <span class="st">&quot;Outcome&quot;</span>, <span class="st">&quot;Additional variable&quot;</span>),</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">role =</span> <span class="fu">c</span>(<span class="st">&quot;exposure&quot;</span>, <span class="st">&quot;outcome&quot;</span>, <span class="st">&quot;observed&quot;</span>))</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>graph <span class="ot">&lt;-</span> <span class="fu">metro_graph</span>(nodes, <span class="fu">data.frame</span>(<span class="at">from =</span> <span class="st">&quot;X&quot;</span>, <span class="at">to =</span> <span class="st">&quot;Y&quot;</span>))</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="fu">metro_dag</span>(graph)</span></code></pre></div>
+<p>igraph subclasses from tidygraph and ggdag’s
+<code>dagify()</code>/<code>tidy_dagitty()</code> workflows are
+supported. ggdag is required only for its tidy objects; a plain DAGitty
+graph retains its named labels without loading ggdag. The embedded
+DAGitty graph defines the model and roles, while tidy-table labels take
+precedence over matching graph labels. Inconsistent node/edge/status
+data is rejected. Imports preserve identities, directed edges, labels
+and explicit roles, then compute MetroDAG coordinates. DAGitty
+<code>[selected]</code> nodes import with the <code>selected</code>
+role. Bidirected arcs are rejected unless
+<code>bidirected = &quot;latent&quot;</code> draws each as an unlabelled
+unobserved common cause; undirected and partially directed edges are not
+supported.</p>
+<p>Check the chosen device size without writing a publication file:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>report <span class="ot">&lt;-</span> <span class="fu">diagnose_metro_dag</span>(p, <span class="at">width =</span> <span class="dv">180</span>, <span class="at">device =</span> <span class="st">&quot;pdf&quot;</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>report</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; &lt;metrodag_diagnostics&gt; clear; 179.9 x 97.7 mm (pdf)</span></span></code></pre></div>
+<p><code>report$issues</code> identifies node, edge and label conflicts,
+with panel numbers for comparisons. An error sets <code>report$ok</code>
+to FALSE; warnings still call for visual inspection. Use the intended
+output format and fonts when diagnosing. Overlapping station outlines
+are rejected during ordinary rendering, including graphs without edges.
+Reversed ggplot position scales transform nodes and routes together;
+nonlinear scales are not supported.</p>
+<p>DAGitty selection nodes keep their role: they are drawn as
+double-outlined squares, <code>highlight_paths()</code> conditions on
+them, and <code>check_metro_adjustment()</code> refuses graphs with
+selection rather than ignoring it.</p>
+</div>
+</div>
+<div id="keep-the-graph-fixed-across-analysis-views" class="section level2">
+<h2>Keep the graph fixed across analysis views</h2>
+<p>An adjustment set describes the analysis, while the DAG describes the
+assumed causal relationships. Reuse one layout to show several analyses
+without moving nodes, rerouting arrows, or removing unadjusted
+variables.</p>
+<p>An omitted estimand label inherits from the layout when exposure and
+outcome stay the same. A string replaces it and explicit NULL clears it.
+Changing the exposure or outcome clears an omitted label.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>theory <span class="ot">&lt;-</span> igraph<span class="sc">::</span><span class="fu">graph_from_edgelist</span>(<span class="fu">rbind</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="fu">c</span>(<span class="st">&quot;C&quot;</span>, <span class="st">&quot;X&quot;</span>), <span class="fu">c</span>(<span class="st">&quot;C&quot;</span>, <span class="st">&quot;Y&quot;</span>), <span class="fu">c</span>(<span class="st">&quot;X&quot;</span>, <span class="st">&quot;M&quot;</span>), <span class="fu">c</span>(<span class="st">&quot;M&quot;</span>, <span class="st">&quot;Y&quot;</span>), <span class="fu">c</span>(<span class="st">&quot;X&quot;</span>, <span class="st">&quot;Y&quot;</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>), <span class="at">directed =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>fixed <span class="ot">&lt;-</span> <span class="fu">layout_metro_dag</span>(theory, <span class="at">direction =</span> <span class="st">&quot;right&quot;</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>crude <span class="ot">&lt;-</span> <span class="fu">metro_dag</span>(fixed, <span class="at">exposure =</span> <span class="st">&quot;X&quot;</span>, <span class="at">outcome =</span> <span class="st">&quot;Y&quot;</span>, <span class="at">unadjusted =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>  <span class="at">estimand =</span> <span class="st">&quot;Unadjusted X-Y association&quot;</span>)</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a>adjusted <span class="ot">&lt;-</span> <span class="fu">metro_dag</span>(fixed, <span class="at">exposure =</span> <span class="st">&quot;X&quot;</span>, <span class="at">outcome =</span> <span class="st">&quot;Y&quot;</span>, <span class="at">adjusted =</span> <span class="st">&quot;C&quot;</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>  <span class="at">estimand =</span> <span class="st">&quot;Total effect of X on Y&quot;</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>crude</span></code></pre></div>
+<p><img role="img" aria-label src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnID8+CjxzdmcgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyB4bWxuczp4bGluaz0naHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluaycgd2lkdGg9JzUwNC4wMHB0JyBoZWlnaHQ9JzM2MC4wMHB0JyB2aWV3Qm94PScwIDAgNTA0LjAwIDM2MC4wMCc+CjxnIGNsYXNzPSdzdmdsaXRlJz4KPGRlZnM+CiAgPHN0eWxlIHR5cGU9J3RleHQvY3NzJz48IVtDREFUQVsKICAgIC5zdmdsaXRlIGxpbmUsIC5zdmdsaXRlIHBvbHlsaW5lLCAuc3ZnbGl0ZSBwb2x5Z29uLCAuc3ZnbGl0ZSBwYXRoLCAuc3ZnbGl0ZSByZWN0LCAuc3ZnbGl0ZSBjaXJjbGUgewogICAgICBmaWxsOiBub25lOwogICAgICBzdHJva2U6ICMwMDAwMDA7CiAgICAgIHN0cm9rZS1saW5lY2FwOiByb3VuZDsKICAgICAgc3Ryb2tlLWxpbmVqb2luOiByb3VuZDsKICAgICAgc3Ryb2tlLW1pdGVybGltaXQ6IDEwLjAwOwogICAgfQogICAgLnN2Z2xpdGUgdGV4dCB7CiAgICAgIHdoaXRlLXNwYWNlOiBwcmU7CiAgICB9CiAgICAuc3ZnbGl0ZSBnLmdseXBoZ3JvdXAgcGF0aCB7CiAgICAgIGZpbGw6IGluaGVyaXQ7CiAgICAgIHN0cm9rZTogbm9uZTsKICAgIH0KICBdXT48L3N0eWxlPgo8L2RlZnM+CjxyZWN0IHdpZHRoPScxMDAlJyBoZWlnaHQ9JzEwMCUnIHN0eWxlPSdzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7Jy8+CjxkZWZzPgogIDxjbGlwUGF0aCBpZD0nY3BNQzR3TUh3MU1EUXVNREI4TUM0d01Id3pOakF1TURBPSc+CiAgICA8cmVjdCB4PScwLjAwJyB5PScwLjAwJyB3aWR0aD0nNTA0LjAwJyBoZWlnaHQ9JzM2MC4wMCcgLz4KICA8L2NsaXBQYXRoPgo8L2RlZnM+CjxnIGNsaXAtcGF0aD0ndXJsKCNjcE1DNHdNSHcxTURRdU1EQjhNQzR3TUh3ek5qQXVNREE9KSc+CjwvZz4KPGRlZnM+CiAgPGNsaXBQYXRoIGlkPSdjcE1DNHdNSHcxTURRdU1EQjhNUzQyTUh3ek5UZ3VOREE9Jz4KICAgIDxyZWN0IHg9JzAuMDAnIHk9JzEuNjAnIHdpZHRoPSc1MDQuMDAnIGhlaWdodD0nMzU2LjgxJyAvPgogIDwvY2xpcFBhdGg+CjwvZGVmcz4KPGcgY2xpcC1wYXRoPSd1cmwoI2NwTUM0d01IdzFNRFF1TURCOE1TNDJNSHd6TlRndU5EQT0pJz4KPHJlY3QgeD0nMC4wMCcgeT0nMS42MCcgd2lkdGg9JzUwNC4wMCcgaGVpZ2h0PSczNTYuODEnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuMDA7IHN0cm9rZTogbm9uZTsgZmlsbDogI0ZGRkZGRjsnIC8+CjwvZz4KPGcgY2xpcC1wYXRoPSd1cmwoI2NwTUM0d01IdzFNRFF1TURCOE1DNHdNSHd6TmpBdU1EQT0pJz4KPHJlY3QgeD0nMTQuMTcnIHk9JzU3Ljg1JyB3aWR0aD0nNDc1LjY1JyBoZWlnaHQ9JzI1OS40NScgc3R5bGU9J3N0cm9rZS13aWR0aDogMC4wMDsgc3Ryb2tlOiBub25lOyBmaWxsOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTI2LjM1LDIwNS4xMyAxNDMuOTAsMTg3LjU4IDE2NS41MiwxODcuNTggMTg3LjE0LDE4Ny41OCAxOTcuMzQsMTg3LjU4IDIwMy4wMCwxODcuNTggJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAzLjU0OyBzdHJva2U6ICNGRkZGRkY7JyAvPgo8cG9seWxpbmUgcG9pbnRzPScxMjYuMzUsMjA1LjEzIDE0My45MCwxODcuNTggMTY1LjUyLDE4Ny41OCAxODcuMTQsMTg3LjU4IDE5Ny4zNCwxODcuNTggMjAzLjAwLDE4Ny41OCAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzEyOC4wMywyMDkuMjAgMTQzLjkwLDIwOS4yMCAxNjUuNTIsMjA5LjIwIDE4Ny4xNCwyMDkuMjAgMjA4Ljc2LDIwOS4yMCAyMzAuMzgsMjA5LjIwIDI1Mi4wMCwyMDkuMjAgMjczLjYyLDIwOS4yMCAyOTUuMjQsMjA5LjIwIDMxNi44NiwyMDkuMjAgMzM4LjQ4LDIwOS4yMCAzNjAuMTAsMjA5LjIwIDM3My44OCwxOTUuNDIgMzc3LjM1LDE5MS45NSAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzEyOC4wMywyMDkuMjAgMTQzLjkwLDIwOS4yMCAxNjUuNTIsMjA5LjIwIDE4Ny4xNCwyMDkuMjAgMjA4Ljc2LDIwOS4yMCAyMzAuMzgsMjA5LjIwIDI1Mi4wMCwyMDkuMjAgMjczLjYyLDIwOS4yMCAyOTUuMjQsMjA5LjIwIDMxNi44NiwyMDkuMjAgMzM4LjQ4LDIwOS4yMCAzNjAuMTAsMjA5LjIwIDM3My44OCwxOTUuNDIgMzc3LjM1LDE5MS45NSAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzMwMS4wMCwxODcuNTggMzE2Ljg2LDE4Ny41OCAzMzguNDgsMTg3LjU4IDM2MC4xMCwxODcuNTggMzcwLjYzLDE4Ny41OCAzNzUuNTQsMTg3LjU4ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMzAxLjAwLDE4Ny41OCAzMTYuODYsMTg3LjU4IDMzOC40OCwxODcuNTggMzYwLjEwLDE4Ny41OCAzNzAuNjMsMTg3LjU4IDM3NS41NCwxODcuNTggJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7JyAvPgo8cG9seWxpbmUgcG9pbnRzPScyMTQuNTEsMTg3LjU4IDIzMC4zOCwxODcuNTggMjUyLjAwLDE4Ny41OCAyNzMuNjIsMTg3LjU4IDI4My44MiwxODcuNTggMjg5LjQ5LDE4Ny41OCAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzIxNC41MSwxODcuNTggMjMwLjM4LDE4Ny41OCAyNTIuMDAsMTg3LjU4IDI3My42MiwxODcuNTggMjgzLjgyLDE4Ny41OCAyODkuNDksMTg3LjU4ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMjEyLjgzLDE4My41MSAyMzAuMzgsMTY1Ljk2IDI1Mi4wMCwxNjUuOTYgMjczLjYyLDE2NS45NiAyOTUuMjQsMTY1Ljk2IDMxNi44NiwxNjUuOTYgMzM4LjQ4LDE2NS45NiAzNjAuMTAsMTY1Ljk2IDM3My44OCwxNzkuNzQgMzc3LjM1LDE4My4yMSAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzIxMi44MywxODMuNTEgMjMwLjM4LDE2NS45NiAyNTIuMDAsMTY1Ljk2IDI3My42MiwxNjUuOTYgMjk1LjI0LDE2NS45NiAzMTYuODYsMTY1Ljk2IDMzOC40OCwxNjUuOTYgMzYwLjEwLDE2NS45NiAzNzMuODgsMTc5Ljc0IDM3Ny4zNSwxODMuMjEgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7JyAvPgo8cG9seWdvbiBwb2ludHM9JzIwMy4wMCwxODcuNTggMTk3Ljg3LDE4NS4xOCAxOTcuODcsMTg5Ljk3ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOyBmaWxsOiAjNTg2MzZEOycgLz4KPHBvbHlnb24gcG9pbnRzPSczNzcuMzUsMTkxLjk1IDM3Mi43NCwxOTMuNjMgMzc1LjY3LDE5Ni41NiAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgZmlsbDogIzU4NjM2RDsnIC8+Cjxwb2x5Z29uIHBvaW50cz0nMzc1LjU0LDE4Ny41OCAzNzEuMDksMTg1LjUwIDM3MS4wOSwxODkuNjUgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7IGZpbGw6ICM1ODYzNkQ7JyAvPgo8cG9seWdvbiBwb2ludHM9JzI4OS40OSwxODcuNTggMjg0LjM1LDE4NS4xOCAyODQuMzUsMTg5Ljk3ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOyBmaWxsOiAjNTg2MzZEOycgLz4KPHBvbHlnb24gcG9pbnRzPSczNzcuMzUsMTgzLjIxIDM3NS42NywxNzguNjAgMzcyLjc0LDE4MS41MyAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgZmlsbDogIzU4NjM2RDsnIC8+CjxjaXJjbGUgY3g9JzEyMi4yOCcgY3k9JzIwOS4yMCcgcj0nNC4yNScgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4wMjsgc3Ryb2tlOiAjMzQ0MjREOyBmaWxsOiAjRkZGRkZGOycgLz4KPGNpcmNsZSBjeD0nMjA4Ljc2JyBjeT0nMTg3LjU4JyByPSc0LjI1JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjAyOyBzdHJva2U6ICMwMDcyQjI7IGZpbGw6ICMwMDcyQjI7JyAvPgo8Y2lyY2xlIGN4PSczODEuNzInIGN5PScxODcuNTgnIHI9JzQuNjgnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMDI7IHN0cm9rZTogI0Q1NUUwMDsgZmlsbDogI0Q1NUUwMDsnIC8+CjxjaXJjbGUgY3g9JzI5NS4yNCcgY3k9JzE4Ny41OCcgcj0nNC4yNScgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4wMjsgc3Ryb2tlOiAjMzQ0MjREOyBmaWxsOiAjRkZGRkZGOycgLz4KPHRleHQgeD0nMTIyLjI4JyB5PScyMjMuODcnIHRleHQtYW5jaG9yPSdtaWRkbGUnIHN0eWxlPSdmb250LXNpemU6IDkuMTBweDtmaWxsOiAjMjQyOTJFOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzYuNTZweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5DPC90ZXh0Pgo8dGV4dCB4PScyMDguNzYnIHk9JzIwMi4yNScgdGV4dC1hbmNob3I9J21pZGRsZScgc3R5bGU9J2ZvbnQtc2l6ZTogOS4xMHB4O2ZpbGw6ICMyNDI5MkU7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nNi4wNnB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPlg8L3RleHQ+Cjx0ZXh0IHg9JzM5My4zNCcgeT0nMTkwLjgzJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBzdHlsZT0nZm9udC1zaXplOiA5LjEwcHg7ZmlsbDogIzI0MjkyRTsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSc2LjA2cHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+WTwvdGV4dD4KPHRleHQgeD0nMjk1LjI0JyB5PScxNzkuNDEnIHRleHQtYW5jaG9yPSdtaWRkbGUnIHN0eWxlPSdmb250LXNpemU6IDkuMTBweDtmaWxsOiAjMjQyOTJFOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzcuNThweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5NPC90ZXh0Pgo8cmVjdCB4PScxNDIuNDEnIHk9JzMzMi44OScgd2lkdGg9JzExLjM0JyBoZWlnaHQ9JzExLjM0JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjAwOyBzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7JyAvPgo8Y2lyY2xlIGN4PScxNDguMDcnIGN5PSczMzguNTYnIHI9JzMuMjYnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuNjA7IHN0cm9rZTogIzAwNzJCMjsgZmlsbDogIzAwNzJCMjsnIC8+CjxyZWN0IHg9JzIwMy4zOScgeT0nMzMyLjg5JyB3aWR0aD0nMTEuMzQnIGhlaWdodD0nMTEuMzQnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuMDA7IHN0cm9rZTogbm9uZTsgZmlsbDogI0ZGRkZGRjsnIC8+CjxjaXJjbGUgY3g9JzIwOS4wNicgY3k9JzMzOC41Nicgcj0nMy4yNicgc3R5bGU9J3N0cm9rZS13aWR0aDogMC42MDsgc3Ryb2tlOiAjRDU1RTAwOyBmaWxsOiAjRDU1RTAwOycgLz4KPHJlY3QgeD0nMjYzLjAyJyB5PSczMzIuODknIHdpZHRoPScxMS4zNCcgaGVpZ2h0PScxMS4zNCcgc3R5bGU9J3N0cm9rZS13aWR0aDogMC4wMDsgc3Ryb2tlOiBub25lOyBmaWxsOiAjRkZGRkZGOycgLz4KPGNpcmNsZSBjeD0nMjY4LjY5JyBjeT0nMzM4LjU2JyByPSczLjI2JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjYwOyBzdHJva2U6ICMzNDQyNEQ7IGZpbGw6ICNGRkZGRkY7JyAvPgo8dGV4dCB4PScxNTguMjMnIHk9JzM0MS40Mycgc3R5bGU9J2ZvbnQtc2l6ZTogOC4wMHB4OyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzMzLjgzcHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+RXhwb3N1cmU8L3RleHQ+Cjx0ZXh0IHg9JzIxOS4yMicgeT0nMzQxLjQzJyBzdHlsZT0nZm9udC1zaXplOiA4LjAwcHg7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nMzIuNDdweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5PdXRjb21lPC90ZXh0Pgo8dGV4dCB4PScyNzguODQnIHk9JzM0MS40Mycgc3R5bGU9J2ZvbnQtc2l6ZTogOC4wMHB4OyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzgyLjc1cHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+T2JzZXJ2ZWQsIG5vdCBhZGp1c3RlZDwvdGV4dD4KPHRleHQgeD0nMTQuMTcnIHk9JzQwLjM4JyBzdHlsZT0nZm9udC1zaXplOiA5LjAwcHg7ZmlsbDogIzU4NjM2RDsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPScxMDQuMDBweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5VbmFkanVzdGVkOiBubyBjb3ZhcmlhdGVzPC90ZXh0Pgo8dGV4dCB4PScxNC4xNycgeT0nMjMuNjUnIHN0eWxlPSdmb250LXNpemU6IDExLjAwcHg7IGZvbnQtd2VpZ2h0OiBib2xkOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzE0NC43M3B4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPlVuYWRqdXN0ZWQgWC1ZIGFzc29jaWF0aW9uPC90ZXh0Pgo8L2c+CjwvZz4KPC9zdmc+Cg==" alt style="display: block; margin: auto;" /></p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>adjusted</span></code></pre></div>
+<p><img role="img" aria-label src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnID8+CjxzdmcgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyB4bWxuczp4bGluaz0naHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluaycgd2lkdGg9JzUwNC4wMHB0JyBoZWlnaHQ9JzM2MC4wMHB0JyB2aWV3Qm94PScwIDAgNTA0LjAwIDM2MC4wMCc+CjxnIGNsYXNzPSdzdmdsaXRlJz4KPGRlZnM+CiAgPHN0eWxlIHR5cGU9J3RleHQvY3NzJz48IVtDREFUQVsKICAgIC5zdmdsaXRlIGxpbmUsIC5zdmdsaXRlIHBvbHlsaW5lLCAuc3ZnbGl0ZSBwb2x5Z29uLCAuc3ZnbGl0ZSBwYXRoLCAuc3ZnbGl0ZSByZWN0LCAuc3ZnbGl0ZSBjaXJjbGUgewogICAgICBmaWxsOiBub25lOwogICAgICBzdHJva2U6ICMwMDAwMDA7CiAgICAgIHN0cm9rZS1saW5lY2FwOiByb3VuZDsKICAgICAgc3Ryb2tlLWxpbmVqb2luOiByb3VuZDsKICAgICAgc3Ryb2tlLW1pdGVybGltaXQ6IDEwLjAwOwogICAgfQogICAgLnN2Z2xpdGUgdGV4dCB7CiAgICAgIHdoaXRlLXNwYWNlOiBwcmU7CiAgICB9CiAgICAuc3ZnbGl0ZSBnLmdseXBoZ3JvdXAgcGF0aCB7CiAgICAgIGZpbGw6IGluaGVyaXQ7CiAgICAgIHN0cm9rZTogbm9uZTsKICAgIH0KICBdXT48L3N0eWxlPgo8L2RlZnM+CjxyZWN0IHdpZHRoPScxMDAlJyBoZWlnaHQ9JzEwMCUnIHN0eWxlPSdzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7Jy8+CjxkZWZzPgogIDxjbGlwUGF0aCBpZD0nY3BNQzR3TUh3MU1EUXVNREI4TUM0d01Id3pOakF1TURBPSc+CiAgICA8cmVjdCB4PScwLjAwJyB5PScwLjAwJyB3aWR0aD0nNTA0LjAwJyBoZWlnaHQ9JzM2MC4wMCcgLz4KICA8L2NsaXBQYXRoPgo8L2RlZnM+CjxnIGNsaXAtcGF0aD0ndXJsKCNjcE1DNHdNSHcxTURRdU1EQjhNQzR3TUh3ek5qQXVNREE9KSc+CjwvZz4KPGRlZnM+CiAgPGNsaXBQYXRoIGlkPSdjcE1URXVOVGg4TkRreUxqUXlmREF1TURCOE16WXdMakF3Jz4KICAgIDxyZWN0IHg9JzExLjU4JyB5PScwLjAwJyB3aWR0aD0nNDgwLjg0JyBoZWlnaHQ9JzM2MC4wMCcgLz4KICA8L2NsaXBQYXRoPgo8L2RlZnM+CjxnIGNsaXAtcGF0aD0ndXJsKCNjcE1URXVOVGg4TkRreUxqUXlmREF1TURCOE16WXdMakF3KSc+CjxyZWN0IHg9JzExLjU4JyB5PScwLjAwJyB3aWR0aD0nNDgwLjg0JyBoZWlnaHQ9JzM2MC4wMCcgc3R5bGU9J3N0cm9rZS13aWR0aDogMC4wMDsgc3Ryb2tlOiBub25lOyBmaWxsOiAjRkZGRkZGOycgLz4KPC9nPgo8ZyBjbGlwLXBhdGg9J3VybCgjY3BNQzR3TUh3MU1EUXVNREI4TUM0d01Id3pOakF1TURBPSknPgo8cmVjdCB4PScyNS43NScgeT0nNTYuMjYnIHdpZHRoPSc0NTIuNTAnIGhlaWdodD0nMjQ2LjgyJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjAwOyBzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7JyAvPgo8cG9seWxpbmUgcG9pbnRzPScxMzQuMzUsMTk0LjQ4IDE0OS4xNiwxNzkuNjcgMTY5LjczLDE3OS42NyAxOTAuMzAsMTc5LjY3IDE5OS40NCwxNzkuNjcgMjA1LjExLDE3OS42NyAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzEzNC4zNSwxOTQuNDggMTQ5LjE2LDE3OS42NyAxNjkuNzMsMTc5LjY3IDE5MC4zMCwxNzkuNjcgMTk5LjQ0LDE3OS42NyAyMDUuMTEsMTc5LjY3ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTM0LjM1LDIwMC4yNCAxNDkuMTYsMjAwLjI0IDE2OS43MywyMDAuMjQgMTkwLjMwLDIwMC4yNCAyMTAuODYsMjAwLjI0IDIzMS40MywyMDAuMjQgMjUyLjAwLDIwMC4yNCAyNzIuNTcsMjAwLjI0IDI5My4xNCwyMDAuMjQgMzEzLjcwLDIwMC4yNCAzMzQuMjcsMjAwLjI0IDM1NC44NCwyMDAuMjQgMzY3LjU3LDE4Ny41MSAzNzEuMDQsMTg0LjA0ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTM0LjM1LDIwMC4yNCAxNDkuMTYsMjAwLjI0IDE2OS43MywyMDAuMjQgMTkwLjMwLDIwMC4yNCAyMTAuODYsMjAwLjI0IDIzMS40MywyMDAuMjQgMjUyLjAwLDIwMC4yNCAyNzIuNTcsMjAwLjI0IDI5My4xNCwyMDAuMjQgMzEzLjcwLDIwMC4yNCAzMzQuMjcsMjAwLjI0IDM1NC44NCwyMDAuMjQgMzY3LjU3LDE4Ny41MSAzNzEuMDQsMTg0LjA0ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMjk4Ljg5LDE3OS42NyAzMTMuNzAsMTc5LjY3IDMzNC4yNywxNzkuNjcgMzU0Ljg0LDE3OS42NyAzNjQuMzIsMTc5LjY3IDM2OS4yMywxNzkuNjcgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAzLjU0OyBzdHJva2U6ICNGRkZGRkY7JyAvPgo8cG9seWxpbmUgcG9pbnRzPScyOTguODksMTc5LjY3IDMxMy43MCwxNzkuNjcgMzM0LjI3LDE3OS42NyAzNTQuODQsMTc5LjY3IDM2NC4zMiwxNzkuNjcgMzY5LjIzLDE3OS42NyAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzIxNi42MiwxNzkuNjcgMjMxLjQzLDE3OS42NyAyNTIuMDAsMTc5LjY3IDI3Mi41NywxNzkuNjcgMjgxLjcxLDE3OS42NyAyODcuMzgsMTc5LjY3ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMjE2LjYyLDE3OS42NyAyMzEuNDMsMTc5LjY3IDI1Mi4wMCwxNzkuNjcgMjcyLjU3LDE3OS42NyAyODEuNzEsMTc5LjY3IDI4Ny4zOCwxNzkuNjcgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7JyAvPgo8cG9seWxpbmUgcG9pbnRzPScyMTQuOTMsMTc1LjYwIDIzMS40MywxNTkuMTAgMjUyLjAwLDE1OS4xMCAyNzIuNTcsMTU5LjEwIDI5My4xNCwxNTkuMTAgMzEzLjcwLDE1OS4xMCAzMzQuMjcsMTU5LjEwIDM1NC44NCwxNTkuMTAgMzY3LjU3LDE3MS44MyAzNzEuMDQsMTc1LjMwICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMjE0LjkzLDE3NS42MCAyMzEuNDMsMTU5LjEwIDI1Mi4wMCwxNTkuMTAgMjcyLjU3LDE1OS4xMCAyOTMuMTQsMTU5LjEwIDMxMy43MCwxNTkuMTAgMzM0LjI3LDE1OS4xMCAzNTQuODQsMTU5LjEwIDM2Ny41NywxNzEuODMgMzcxLjA0LDE3NS4zMCAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsnIC8+Cjxwb2x5Z29uIHBvaW50cz0nMjA1LjExLDE3OS42NyAxOTkuOTcsMTc3LjI3IDE5OS45NywxODIuMDYgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7IGZpbGw6ICM1ODYzNkQ7JyAvPgo8cG9seWdvbiBwb2ludHM9JzM3MS4wNCwxODQuMDQgMzY2LjQyLDE4NS43MiAzNjkuMzYsMTg4LjY1ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOyBmaWxsOiAjNTg2MzZEOycgLz4KPHBvbHlnb24gcG9pbnRzPSczNjkuMjMsMTc5LjY3IDM2NC43OCwxNzcuNTkgMzY0Ljc4LDE4MS43NCAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgZmlsbDogIzU4NjM2RDsnIC8+Cjxwb2x5Z29uIHBvaW50cz0nMjg3LjM4LDE3OS42NyAyODIuMjQsMTc3LjI3IDI4Mi4yNCwxODIuMDYgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7IGZpbGw6ICM1ODYzNkQ7JyAvPgo8cG9seWdvbiBwb2ludHM9JzM3MS4wNCwxNzUuMzAgMzY5LjM2LDE3MC42OCAzNjYuNDIsMTczLjYyICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOyBmaWxsOiAjNTg2MzZEOycgLz4KPHJlY3QgeD0nMTI0LjM0JyB5PScxOTUuOTgnIHdpZHRoPSc4LjUwJyBoZWlnaHQ9JzguNTAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMDI7IHN0cm9rZTogIzM0NDI0RDsgZmlsbDogI0RERTJFNjsnIC8+CjxjaXJjbGUgY3g9JzIxMC44NicgY3k9JzE3OS42Nycgcj0nNC4yNScgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4wMjsgc3Ryb2tlOiAjMDA3MkIyOyBmaWxsOiAjMDA3MkIyOycgLz4KPGNpcmNsZSBjeD0nMzc1LjQxJyBjeT0nMTc5LjY3JyByPSc0LjY4JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjAyOyBzdHJva2U6ICNENTVFMDA7IGZpbGw6ICNENTVFMDA7JyAvPgo8Y2lyY2xlIGN4PScyOTMuMTQnIGN5PScxNzkuNjcnIHI9JzQuMjUnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMDI7IHN0cm9rZTogIzM0NDI0RDsgZmlsbDogI0ZGRkZGRjsnIC8+Cjx0ZXh0IHg9JzEyOC41OScgeT0nMjE0LjkxJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBzdHlsZT0nZm9udC1zaXplOiA5LjEwcHg7ZmlsbDogIzI0MjkyRTsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSc2LjU2cHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+QzwvdGV4dD4KPHRleHQgeD0nMjA1LjI3JyB5PScxNzEuNTAnIHRleHQtYW5jaG9yPSdtaWRkbGUnIHN0eWxlPSdmb250LXNpemU6IDkuMTBweDtmaWxsOiAjMjQyOTJFOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzYuMDZweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5YPC90ZXh0Pgo8dGV4dCB4PSczODcuMDMnIHk9JzE4Mi45MicgdGV4dC1hbmNob3I9J21pZGRsZScgc3R5bGU9J2ZvbnQtc2l6ZTogOS4xMHB4O2ZpbGw6ICMyNDI5MkU7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nNi4wNnB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPlk8L3RleHQ+Cjx0ZXh0IHg9JzI5My4xNCcgeT0nMTcxLjUwJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBzdHlsZT0nZm9udC1zaXplOiA5LjEwcHg7ZmlsbDogIzI0MjkyRTsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSc3LjU4cHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+TTwvdGV4dD4KPHJlY3QgeD0nMTcyLjIyJyB5PSczMTguNjcnIHdpZHRoPScxMS4zNCcgaGVpZ2h0PScxMS4zNCcgc3R5bGU9J3N0cm9rZS13aWR0aDogMC4wMDsgc3Ryb2tlOiBub25lOyBmaWxsOiAjRkZGRkZGOycgLz4KPGNpcmNsZSBjeD0nMTc3Ljg5JyBjeT0nMzI0LjM0JyByPSczLjI2JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjYwOyBzdHJva2U6ICMwMDcyQjI7IGZpbGw6ICMwMDcyQjI7JyAvPgo8cmVjdCB4PScyMzMuMjEnIHk9JzMxOC42Nycgd2lkdGg9JzExLjM0JyBoZWlnaHQ9JzExLjM0JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjAwOyBzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7JyAvPgo8Y2lyY2xlIGN4PScyMzguODgnIGN5PSczMjQuMzQnIHI9JzMuMjYnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuNjA7IHN0cm9rZTogI0Q1NUUwMDsgZmlsbDogI0Q1NUUwMDsnIC8+CjxyZWN0IHg9JzE3Mi4yMicgeT0nMzM0LjQ5JyB3aWR0aD0nMTEuMzQnIGhlaWdodD0nMTEuMzQnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuMDA7IHN0cm9rZTogbm9uZTsgZmlsbDogI0ZGRkZGRjsnIC8+CjxyZWN0IHg9JzE3NC42MycgeT0nMzM2LjkwJyB3aWR0aD0nNi41MicgaGVpZ2h0PSc2LjUyJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjYwOyBzdHJva2U6ICMzNDQyNEQ7IGZpbGw6ICNEREUyRTY7JyAvPgo8cmVjdCB4PScyMzMuMjEnIHk9JzMzNC40OScgd2lkdGg9JzExLjM0JyBoZWlnaHQ9JzExLjM0JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjAwOyBzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7JyAvPgo8Y2lyY2xlIGN4PScyMzguODgnIGN5PSczNDAuMTYnIHI9JzMuMjYnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuNjA7IHN0cm9rZTogIzM0NDI0RDsgZmlsbDogI0ZGRkZGRjsnIC8+Cjx0ZXh0IHg9JzE4OC4wNCcgeT0nMzI3LjIwJyBzdHlsZT0nZm9udC1zaXplOiA4LjAwcHg7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nMzMuODNweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5FeHBvc3VyZTwvdGV4dD4KPHRleHQgeD0nMjQ5LjAzJyB5PSczMjcuMjAnIHN0eWxlPSdmb250LXNpemU6IDguMDBweDsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSczMi40N3B4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPk91dGNvbWU8L3RleHQ+Cjx0ZXh0IHg9JzE4OC4wNCcgeT0nMzQzLjAyJyBzdHlsZT0nZm9udC1zaXplOiA4LjAwcHg7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nMzEuMTZweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5BZGp1c3RlZDwvdGV4dD4KPHRleHQgeD0nMjQ5LjAzJyB5PSczNDMuMDInIHN0eWxlPSdmb250LXNpemU6IDguMDBweDsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSc4Mi43NXB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPk9ic2VydmVkLCBub3QgYWRqdXN0ZWQ8L3RleHQ+Cjx0ZXh0IHg9JzI1Ljc1JyB5PSczOC43OCcgc3R5bGU9J2ZvbnQtc2l6ZTogOS4wMHB4O2ZpbGw6ICM1ODYzNkQ7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nNTkuNTBweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5BZGp1c3RlZCBmb3I6IEM8L3RleHQ+Cjx0ZXh0IHg9JzI1Ljc1JyB5PScyMi4wNScgc3R5bGU9J2ZvbnQtc2l6ZTogMTEuMDBweDsgZm9udC13ZWlnaHQ6IGJvbGQ7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nMTA4LjQycHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+VG90YWwgZWZmZWN0IG9mIFggb24gWTwvdGV4dD4KPC9nPgo8L2c+Cjwvc3ZnPgo=" alt style="display: block; margin: auto;" /></p>
+<p>Squares mark adjusted variables; hollow circles mark observed
+variables not adjusted for. Dashed circles still mean unobserved, which
+is a separate concept. The legend and adjustment subtitle remain
+readable in monochrome. The input graph and layout are not modified;
+each plot stores its selections in
+<code>attr(p, &quot;metrodag_analysis&quot;)</code>.</p>
+<p>The estimand label is supplied by the analyst. Merely changing
+controls need not change the target effect, and a mediator-adjusted
+model does not automatically identify a direct effect. Plotting does not
+certify the sufficiency of a set or mark open and blocked paths. The
+optional <code>check_metro_adjustment()</code> function delegates
+total-effect checks to DAGitty separately. For a different target on
+this same graph, for example the total effect of M on Y:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">metro_dag</span>(fixed, <span class="at">exposure =</span> <span class="st">&quot;M&quot;</span>, <span class="at">outcome =</span> <span class="st">&quot;Y&quot;</span>, <span class="at">adjusted =</span> <span class="fu">c</span>(<span class="st">&quot;C&quot;</span>, <span class="st">&quot;X&quot;</span>),</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="at">estimand =</span> <span class="st">&quot;Total effect of M on Y&quot;</span>)</span></code></pre></div>
+<p>NULL role arguments inherit existing annotations. A supplied vector
+replaces that role’s previous set; <code>character(0)</code> clears it.
+<code>unadjusted = TRUE</code> clears all inherited adjustment markers
+while retaining exposure, outcome and unobserved status. Omit
+layout-computation arguments when reusing a layout. Use
+<code>legend = FALSE</code> to suppress the legend or
+<code>ggplot2::labs()</code> to customize the analysis title and
+subtitle.</p>
+<p>Custom display categories are separate from these analysis
+annotations:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>grouped <span class="ot">&lt;-</span> <span class="fu">metro_dag</span>(<span class="fu">attr</span>(p, <span class="st">&quot;metrodag_layout&quot;</span>),</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="at">node_groups =</span> <span class="fu">list</span>(<span class="st">&quot;Background factors&quot;</span> <span class="ot">=</span> <span class="fu">c</span>(<span class="st">&quot;C&quot;</span>, <span class="st">&quot;S&quot;</span>),</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>    <span class="st">&quot;Unmeasured influences&quot;</span> <span class="ot">=</span> <span class="st">&quot;U&quot;</span>),</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>  <span class="at">node_group_colours =</span> <span class="fu">c</span>(<span class="st">&quot;Background factors&quot;</span> <span class="ot">=</span> <span class="st">&quot;#006D5B&quot;</span>))</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>grouped</span></code></pre></div>
+<p><img role="img" aria-label src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnID8+CjxzdmcgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyB4bWxuczp4bGluaz0naHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluaycgd2lkdGg9JzUwNC4wMHB0JyBoZWlnaHQ9JzM0NS42MHB0JyB2aWV3Qm94PScwIDAgNTA0LjAwIDM0NS42MCc+CjxnIGNsYXNzPSdzdmdsaXRlJz4KPGRlZnM+CiAgPHN0eWxlIHR5cGU9J3RleHQvY3NzJz48IVtDREFUQVsKICAgIC5zdmdsaXRlIGxpbmUsIC5zdmdsaXRlIHBvbHlsaW5lLCAuc3ZnbGl0ZSBwb2x5Z29uLCAuc3ZnbGl0ZSBwYXRoLCAuc3ZnbGl0ZSByZWN0LCAuc3ZnbGl0ZSBjaXJjbGUgewogICAgICBmaWxsOiBub25lOwogICAgICBzdHJva2U6ICMwMDAwMDA7CiAgICAgIHN0cm9rZS1saW5lY2FwOiByb3VuZDsKICAgICAgc3Ryb2tlLWxpbmVqb2luOiByb3VuZDsKICAgICAgc3Ryb2tlLW1pdGVybGltaXQ6IDEwLjAwOwogICAgfQogICAgLnN2Z2xpdGUgdGV4dCB7CiAgICAgIHdoaXRlLXNwYWNlOiBwcmU7CiAgICB9CiAgICAuc3ZnbGl0ZSBnLmdseXBoZ3JvdXAgcGF0aCB7CiAgICAgIGZpbGw6IGluaGVyaXQ7CiAgICAgIHN0cm9rZTogbm9uZTsKICAgIH0KICBdXT48L3N0eWxlPgo8L2RlZnM+CjxyZWN0IHdpZHRoPScxMDAlJyBoZWlnaHQ9JzEwMCUnIHN0eWxlPSdzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7Jy8+CjxkZWZzPgogIDxjbGlwUGF0aCBpZD0nY3BNQzR3TUh3MU1EUXVNREI4TUM0d01Id3pORFV1TmpBPSc+CiAgICA8cmVjdCB4PScwLjAwJyB5PScwLjAwJyB3aWR0aD0nNTA0LjAwJyBoZWlnaHQ9JzM0NS42MCcgLz4KICA8L2NsaXBQYXRoPgo8L2RlZnM+CjxnIGNsaXAtcGF0aD0ndXJsKCNjcE1DNHdNSHcxTURRdU1EQjhNQzR3TUh3ek5EVXVOakE9KSc+CjwvZz4KPGRlZnM+CiAgPGNsaXBQYXRoIGlkPSdjcE1DNHdNSHcxTURRdU1EQjhNelV1TXpOOE16RXdMakkzJz4KICAgIDxyZWN0IHg9JzAuMDAnIHk9JzM1LjMzJyB3aWR0aD0nNTA0LjAwJyBoZWlnaHQ9JzI3NC45NScgLz4KICA8L2NsaXBQYXRoPgo8L2RlZnM+CjxnIGNsaXAtcGF0aD0ndXJsKCNjcE1DNHdNSHcxTURRdU1EQjhNelV1TXpOOE16RXdMakkzKSc+CjxyZWN0IHg9JzAuMDAnIHk9JzM1LjMzJyB3aWR0aD0nNTA0LjAwJyBoZWlnaHQ9JzI3NC45NScgc3R5bGU9J3N0cm9rZS13aWR0aDogMC4wMDsgc3Ryb2tlOiBub25lOyBmaWxsOiAjRkZGRkZGOycgLz4KPC9nPgo8ZyBjbGlwLXBhdGg9J3VybCgjY3BNQzR3TUh3MU1EUXVNREI4TUM0d01Id3pORFV1TmpBPSknPgo8cmVjdCB4PScxNC4xNycgeT0nNDkuNTAnIHdpZHRoPSc0NzUuNjUnIGhlaWdodD0nMjAzLjg1JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjAwOyBzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7JyAvPgo8cG9seWxpbmUgcG9pbnRzPScxNzEuMTMsODcuNTQgMTg0LjA1LDEwMC40NiAyMDEuMDQsMTE3LjQ1IDIxOC4wMiwxMzQuNDQgMjI3LjE3LDE0My41OCAyMzAuNjQsMTQ3LjA1ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTcxLjEzLDg3LjU0IDE4NC4wNSwxMDAuNDYgMjAxLjA0LDExNy40NSAyMTguMDIsMTM0LjQ0IDIyNy4xNywxNDMuNTggMjMwLjY0LDE0Ny4wNSAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzE3Mi44Miw4My40NyAxODQuMDUsODMuNDcgMjAxLjA0LDgzLjQ3IDIxOC4wMiw4My40NyAyMzUuMDEsODMuNDcgMjUyLjAwLDgzLjQ3IDI2OC45OSw4My40NyAyODUuOTgsODMuNDcgMzAyLjk2LDgzLjQ3IDMxOS45NSw4My40NyAzMzYuOTQsODMuNDcgMzUzLjkzLDEwMC40NiAzNzAuOTEsMTE3LjQ1IDM4Ny45MCwxMzQuNDQgMzk3LjA1LDE0My41OCA0MDAuNTIsMTQ3LjA1ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTcyLjgyLDgzLjQ3IDE4NC4wNSw4My40NyAyMDEuMDQsODMuNDcgMjE4LjAyLDgzLjQ3IDIzNS4wMSw4My40NyAyNTIuMDAsODMuNDcgMjY4Ljk5LDgzLjQ3IDI4NS45OCw4My40NyAzMDIuOTYsODMuNDcgMzE5Ljk1LDgzLjQ3IDMzNi45NCw4My40NyAzNTMuOTMsMTAwLjQ2IDM3MC45MSwxMTcuNDUgMzg3LjkwLDEzNC40NCAzOTcuMDUsMTQzLjU4IDQwMC41MiwxNDcuMDUgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7JyAvPgo8cG9seWxpbmUgcG9pbnRzPSczMDguNzIsMTUxLjQyIDMxOS45NSwxNTEuNDIgMzM2Ljk0LDE1MS40MiAzNTMuOTMsMTUxLjQyIDM3MC45MSwxNTEuNDIgMzg3LjkwLDE1MS40MiAzOTMuODAsMTUxLjQyIDM5OC43MSwxNTEuNDIgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAzLjU0OyBzdHJva2U6ICNGRkZGRkY7JyAvPgo8cG9seWxpbmUgcG9pbnRzPSczMDguNzIsMTUxLjQyIDMxOS45NSwxNTEuNDIgMzM2Ljk0LDE1MS40MiAzNTMuOTMsMTUxLjQyIDM3MC45MSwxNTEuNDIgMzg3LjkwLDE1MS40MiAzOTMuODAsMTUxLjQyIDM5OC43MSwxNTEuNDIgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7JyAvPgo8cG9seWxpbmUgcG9pbnRzPScxNzEuMTMsMjE1LjMxIDE4NC4wNSwyMDIuMzkgMjAxLjA0LDE4NS40MCAyMTguMDIsMTY4LjQxIDIyNy4xNywxNTkuMjcgMjMwLjY0LDE1NS43OSAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzE3MS4xMywyMTUuMzEgMTg0LjA1LDIwMi4zOSAyMDEuMDQsMTg1LjQwIDIxOC4wMiwxNjguNDEgMjI3LjE3LDE1OS4yNyAyMzAuNjQsMTU1Ljc5ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTcyLjgyLDIxOS4zOCAxODQuMDUsMjE5LjM4IDIwMS4wNCwyMTkuMzggMjE4LjAyLDIxOS4zOCAyMzUuMDEsMjE5LjM4IDI1Mi4wMCwyMTkuMzggMjY4Ljk5LDIxOS4zOCAyODUuOTgsMjE5LjM4IDMwMi45NiwyMTkuMzggMzE5Ljk1LDIxOS4zOCAzMzYuOTQsMjE5LjM4IDM1My45MywyMDIuMzkgMzcwLjkxLDE4NS40MCAzODcuOTAsMTY4LjQxIDM5Ny4wNSwxNTkuMjcgNDAwLjUyLDE1NS43OSAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzE3Mi44MiwyMTkuMzggMTg0LjA1LDIxOS4zOCAyMDEuMDQsMjE5LjM4IDIxOC4wMiwyMTkuMzggMjM1LjAxLDIxOS4zOCAyNTIuMDAsMjE5LjM4IDI2OC45OSwyMTkuMzggMjg1Ljk4LDIxOS4zOCAzMDIuOTYsMjE5LjM4IDMxOS45NSwyMTkuMzggMzM2Ljk0LDIxOS4zOCAzNTMuOTMsMjAyLjM5IDM3MC45MSwxODUuNDAgMzg3LjkwLDE2OC40MSAzOTcuMDUsMTU5LjI3IDQwMC41MiwxNTUuNzkgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7JyAvPgo8cG9seWxpbmUgcG9pbnRzPScxMDMuMTgsMTEzLjM4IDExNi4xMCwxMDAuNDYgMTMzLjA5LDgzLjQ3IDE1MC4wNyw4My40NyAxNTUuNjQsODMuNDcgMTYxLjMxLDgzLjQ3ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTAzLjE4LDExMy4zOCAxMTYuMTAsMTAwLjQ2IDEzMy4wOSw4My40NyAxNTAuMDcsODMuNDcgMTU1LjY0LDgzLjQ3IDE2MS4zMSw4My40NyAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgc3Ryb2tlLWRhc2hhcnJheTogNi44MCw2LjgwOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTAzLjE4LDEyMS41MiAxMTYuMTAsMTM0LjQ0IDEzMy4wOSwxNTEuNDIgMTUwLjA3LDE1MS40MiAxNjcuMDYsMTUxLjQyIDE4NC4wNSwxNTEuNDIgMjAxLjA0LDE1MS40MiAyMTguMDIsMTUxLjQyIDIyMy45MiwxNTEuNDIgMjI4LjgzLDE1MS40MiAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzEwMy4xOCwxMjEuNTIgMTE2LjEwLDEzNC40NCAxMzMuMDksMTUxLjQyIDE1MC4wNywxNTEuNDIgMTY3LjA2LDE1MS40MiAxODQuMDUsMTUxLjQyIDIwMS4wNCwxNTEuNDIgMjE4LjAyLDE1MS40MiAyMjMuOTIsMTUxLjQyIDIyOC44MywxNTEuNDIgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7IHN0cm9rZS1kYXNoYXJyYXk6IDYuODAsNi44MDsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzI0MS4xOSwxNTEuNDIgMjUyLjAwLDE1MS40MiAyNjguOTksMTUxLjQyIDI4NS45OCwxNTEuNDIgMjkxLjU0LDE1MS40MiAyOTcuMjEsMTUxLjQyICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMjQxLjE5LDE1MS40MiAyNTIuMDAsMTUxLjQyIDI2OC45OSwxNTEuNDIgMjg1Ljk4LDE1MS40MiAyOTEuNTQsMTUxLjQyIDI5Ny4yMSwxNTEuNDIgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7JyAvPgo8cG9seWdvbiBwb2ludHM9JzIzMC42NCwxNDcuMDUgMjI4Ljk2LDE0Mi40NCAyMjYuMDMsMTQ1LjM4ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOyBmaWxsOiAjNTg2MzZEOycgLz4KPHBvbHlnb24gcG9pbnRzPSc0MDAuNTIsMTQ3LjA1IDM5OC44NCwxNDIuNDQgMzk1LjkxLDE0NS4zOCAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgZmlsbDogIzU4NjM2RDsnIC8+Cjxwb2x5Z29uIHBvaW50cz0nMzk4LjcxLDE1MS40MiAzOTQuMjYsMTQ5LjM1IDM5NC4yNiwxNTMuNTAgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7IGZpbGw6ICM1ODYzNkQ7JyAvPgo8cG9seWdvbiBwb2ludHM9JzIzMC42NCwxNTUuNzkgMjI2LjAzLDE1Ny40NyAyMjguOTYsMTYwLjQxICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOyBmaWxsOiAjNTg2MzZEOycgLz4KPHBvbHlnb24gcG9pbnRzPSc0MDAuNTIsMTU1Ljc5IDM5NS45MSwxNTcuNDcgMzk4Ljg0LDE2MC40MSAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgZmlsbDogIzU4NjM2RDsnIC8+Cjxwb2x5Z29uIHBvaW50cz0nMTYxLjMxLDgzLjQ3IDE1Ni4xNyw4MS4wOCAxNTYuMTcsODUuODcgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7IGZpbGw6ICM1ODYzNkQ7JyAvPgo8cG9seWdvbiBwb2ludHM9JzIyOC44MywxNTEuNDIgMjI0LjM4LDE0OS4zNSAyMjQuMzgsMTUzLjUwICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOyBmaWxsOiAjNTg2MzZEOycgLz4KPHBvbHlnb24gcG9pbnRzPScyOTcuMjEsMTUxLjQyIDI5Mi4wNywxNDkuMDMgMjkyLjA3LDE1My44MiAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgZmlsbDogIzU4NjM2RDsnIC8+CjxjaXJjbGUgY3g9JzE2Ny4wNicgY3k9JzgzLjQ3JyByPSc0LjI1JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjAyOyBzdHJva2U6ICMwMDZENUI7IGZpbGw6ICNGRkZGRkY7JyAvPgo8dGV4dCB4PScxNjcuMDYnIHk9Jzg1LjYxJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBzdHlsZT0nZm9udC1zaXplOiA1Ljk4cHg7IGZvbnQtd2VpZ2h0OiBib2xkOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzMuMzFweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz4xPC90ZXh0Pgo8Y2lyY2xlIGN4PScyMzUuMDEnIGN5PScxNTEuNDInIHI9JzQuNjgnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMDI7IHN0cm9rZTogIzAwNzJCMjsgZmlsbDogIzAwNzJCMjsnIC8+CjxjaXJjbGUgY3g9JzQwNC44OScgY3k9JzE1MS40Micgcj0nNC42OCcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4wMjsgc3Ryb2tlOiAjRDU1RTAwOyBmaWxsOiAjRDU1RTAwOycgLz4KPGNpcmNsZSBjeD0nMzAyLjk2JyBjeT0nMTUxLjQyJyByPSc0LjI1JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjAyOyBzdHJva2U6ICMzNDQyNEQ7IGZpbGw6ICNGRkZGRkY7JyAvPgo8Y2lyY2xlIGN4PSc5OS4xMScgY3k9JzExNy40NScgcj0nNC4yNScgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4wMjsgc3Ryb2tlOiAjMzQ0MjREOyBzdHJva2UtZGFzaGFycmF5OiA1LjQ0LDUuNDQ7IGZpbGw6ICNGRkZGRkY7JyAvPgo8dGV4dCB4PSc5OS4xMScgeT0nMTE5LjU5JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBzdHlsZT0nZm9udC1zaXplOiA1Ljk4cHg7IGZvbnQtd2VpZ2h0OiBib2xkOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzMuMzFweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz4yPC90ZXh0Pgo8Y2lyY2xlIGN4PScxNjcuMDYnIGN5PScyMTkuMzgnIHI9JzQuMjUnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMDI7IHN0cm9rZTogIzAwNkQ1QjsgZmlsbDogI0ZGRkZGRjsnIC8+Cjx0ZXh0IHg9JzE2Ny4wNicgeT0nMjIxLjUxJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBzdHlsZT0nZm9udC1zaXplOiA1Ljk4cHg7IGZvbnQtd2VpZ2h0OiBib2xkOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzMuMzFweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz4xPC90ZXh0Pgo8dGV4dCB4PScxNjcuMDYnIHk9Jzc1LjMxJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBzdHlsZT0nZm9udC1zaXplOiA5LjEwcHg7ZmlsbDogIzI0MjkyRTsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSc2LjU2cHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+QzwvdGV4dD4KPHRleHQgeD0nMjQwLjgyJyB5PScxNDIuODQnIHRleHQtYW5jaG9yPSdtaWRkbGUnIHN0eWxlPSdmb250LXNpemU6IDkuMTBweDtmaWxsOiAjMjQyOTJFOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzYuMDZweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5YPC90ZXh0Pgo8dGV4dCB4PSc0MTYuNTEnIHk9JzE1NC42OCcgdGV4dC1hbmNob3I9J21pZGRsZScgc3R5bGU9J2ZvbnQtc2l6ZTogOS4xMHB4O2ZpbGw6ICMyNDI5MkU7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nNi4wNnB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPlk8L3RleHQ+Cjx0ZXh0IHg9JzMwMi45NicgeT0nMTQzLjI2JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBzdHlsZT0nZm9udC1zaXplOiA5LjEwcHg7ZmlsbDogIzI0MjkyRTsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSc3LjU4cHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+TTwvdGV4dD4KPHRleHQgeD0nODcuNjcnIHk9JzEyMC43MCcgdGV4dC1hbmNob3I9J21pZGRsZScgc3R5bGU9J2ZvbnQtc2l6ZTogOS4xMHB4O2ZpbGw6ICMyNDI5MkU7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nNi41NnB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPlU8L3RleHQ+Cjx0ZXh0IHg9JzE2Ny4wNicgeT0nMjM0LjA1JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBzdHlsZT0nZm9udC1zaXplOiA5LjEwcHg7ZmlsbDogIzI0MjkyRTsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSc2LjA2cHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+UzwvdGV4dD4KPHJlY3QgeD0nMTE4LjgwJyB5PScyNjguOTQnIHdpZHRoPScxMS4zNCcgaGVpZ2h0PScxMS4zNCcgc3R5bGU9J3N0cm9rZS13aWR0aDogMC4wMDsgc3Ryb2tlOiBub25lOyBmaWxsOiAjRkZGRkZGOycgLz4KPGNpcmNsZSBjeD0nMTI0LjQ3JyBjeT0nMjc0LjYxJyByPSczLjI2JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjYwOyBzdHJva2U6ICMwMDcyQjI7IGZpbGw6ICMwMDcyQjI7JyAvPgo8cmVjdCB4PScxODkuMTQnIHk9JzI2OC45NCcgd2lkdGg9JzExLjM0JyBoZWlnaHQ9JzExLjM0JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjAwOyBzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7JyAvPgo8Y2lyY2xlIGN4PScxOTQuODEnIGN5PScyNzQuNjEnIHI9JzMuMjYnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuNjA7IHN0cm9rZTogI0Q1NUUwMDsgZmlsbDogI0Q1NUUwMDsnIC8+CjxyZWN0IHg9JzI4NS4yNycgeT0nMjY4Ljk0JyB3aWR0aD0nMTEuMzQnIGhlaWdodD0nMTEuMzQnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuMDA7IHN0cm9rZTogbm9uZTsgZmlsbDogI0ZGRkZGRjsnIC8+CjxjaXJjbGUgY3g9JzI5MC45MycgY3k9JzI3NC42MScgcj0nMy4yNicgc3R5bGU9J3N0cm9rZS13aWR0aDogMC42MDsgc3Ryb2tlOiAjMzQ0MjREOyBmaWxsOiAjRkZGRkZGOycgLz4KPHJlY3QgeD0nMTE4LjgwJyB5PScyODQuNzYnIHdpZHRoPScxMS4zNCcgaGVpZ2h0PScxMS4zNCcgc3R5bGU9J3N0cm9rZS13aWR0aDogMC4wMDsgc3Ryb2tlOiBub25lOyBmaWxsOiAjRkZGRkZGOycgLz4KPGNpcmNsZSBjeD0nMTI0LjQ3JyBjeT0nMjkwLjQzJyByPSczLjI2JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjYwOyBzdHJva2U6ICMzNDQyNEQ7IHN0cm9rZS1kYXNoYXJyYXk6IDQuMDAsNC4wMDsgZmlsbDogI0ZGRkZGRjsnIC8+CjxyZWN0IHg9JzE4OS4xNCcgeT0nMjg0Ljc2JyB3aWR0aD0nMTEuMzQnIGhlaWdodD0nMTEuMzQnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuMDA7IHN0cm9rZTogbm9uZTsgZmlsbDogI0ZGRkZGRjsnIC8+CjxjaXJjbGUgY3g9JzE5NC44MScgY3k9JzI5MC40Mycgcj0nMy4yNicgc3R5bGU9J3N0cm9rZS13aWR0aDogMC42MDsgc3Ryb2tlOiAjMDA2RDVCOyBmaWxsOiAjRkZGRkZGOycgLz4KPHRleHQgeD0nMTk0LjgxJyB5PScyOTIuMjQnIHRleHQtYW5jaG9yPSdtaWRkbGUnIHN0eWxlPSdmb250LXNpemU6IDUuMDRweDsgZm9udC13ZWlnaHQ6IGJvbGQ7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nMi44MHB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPjE8L3RleHQ+CjxyZWN0IHg9JzI4NS4yNycgeT0nMjg0Ljc2JyB3aWR0aD0nMTEuMzQnIGhlaWdodD0nMTEuMzQnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuMDA7IHN0cm9rZTogbm9uZTsgZmlsbDogI0ZGRkZGRjsnIC8+CjxjaXJjbGUgY3g9JzI5MC45MycgY3k9JzI5MC40Mycgcj0nMy4yNicgc3R5bGU9J3N0cm9rZS13aWR0aDogMC42MDsgc3Ryb2tlOiAjMzQ0MjREOyBmaWxsOiAjRkZGRkZGOycgLz4KPHRleHQgeD0nMjkwLjkzJyB5PScyOTIuMjQnIHRleHQtYW5jaG9yPSdtaWRkbGUnIHN0eWxlPSdmb250LXNpemU6IDUuMDRweDsgZm9udC13ZWlnaHQ6IGJvbGQ7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nMi44MHB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPjI8L3RleHQ+Cjx0ZXh0IHg9JzEzNC42MycgeT0nMjc3LjQ4JyBzdHlsZT0nZm9udC1zaXplOiA4LjAwcHg7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nMzMuODNweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5FeHBvc3VyZTwvdGV4dD4KPHRleHQgeD0nMjA0Ljk2JyB5PScyNzcuNDgnIHN0eWxlPSdmb250LXNpemU6IDguMDBweDsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSczMi40N3B4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPk91dGNvbWU8L3RleHQ+Cjx0ZXh0IHg9JzMwMS4wOScgeT0nMjc3LjQ4JyBzdHlsZT0nZm9udC1zaXplOiA4LjAwcHg7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nMzQuNzBweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5PYnNlcnZlZDwvdGV4dD4KPHRleHQgeD0nMTM0LjYzJyB5PScyOTMuMzAnIHN0eWxlPSdmb250LXNpemU6IDguMDBweDsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSc0My4xN3B4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPlVub2JzZXJ2ZWQ8L3RleHQ+Cjx0ZXh0IHg9JzIwNC45NicgeT0nMjkzLjMwJyBzdHlsZT0nZm9udC1zaXplOiA4LjAwcHg7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nNjguOTdweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5CYWNrZ3JvdW5kIGZhY3RvcnM8L3RleHQ+Cjx0ZXh0IHg9JzMwMS4wOScgeT0nMjkzLjMwJyBzdHlsZT0nZm9udC1zaXplOiA4LjAwcHg7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nODQuMTFweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5Vbm1lYXN1cmVkIGluZmx1ZW5jZXM8L3RleHQ+CjwvZz4KPC9nPgo8L3N2Zz4K" alt style="display: block; margin: auto;" /></p>
+<p>Numbered marks stay inside the existing stations and identify
+categories in every drawing style, including monochrome. Group numbers
+follow category names in UTF-8 byte order. Outline colours are optional;
+analysis fills, adjustment squares and unobserved dashes remain. Node
+identities, variable label text and stored positions/routes do not
+change. Each node may belong to one group, irrespective of its analysis
+role. Category names have no causal meaning and never infer selection
+assumptions or adjustment recommendations; mark selection with
+<code>selected</code>.</p>
+<p>NULL inherits groups from a reused layout; a new list replaces them
+and <code>node_groups = list()</code> clears them. NULL colour overrides
+inherit matching groups, while
+<code>node_group_colours = character(0)</code> clears only colour
+overrides. These display annotations are stored in the layout’s
+<code>node_groups</code> and <code>node_group_colours</code>, separately
+from its <code>analysis</code> metadata. Legend text is reflowed from
+the original category labels on each output device.</p>
+<p>For a single figure with aligned panels and a shared legend:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">compare_metro_dags</span>(fixed, <span class="fu">list</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  <span class="at">Unadjusted =</span> <span class="fu">list</span>(<span class="at">exposure =</span> <span class="st">&quot;X&quot;</span>, <span class="at">outcome =</span> <span class="st">&quot;Y&quot;</span>, <span class="at">unadjusted =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="at">Adjusted =</span> <span class="fu">list</span>(<span class="at">exposure =</span> <span class="st">&quot;X&quot;</span>, <span class="at">outcome =</span> <span class="st">&quot;Y&quot;</span>, <span class="at">adjusted =</span> <span class="st">&quot;C&quot;</span>,</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>    <span class="at">estimand =</span> <span class="st">&quot;Total effect of X on Y&quot;</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>))</span></code></pre></div>
+<p><img role="img" aria-label src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnID8+CjxzdmcgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyB4bWxuczp4bGluaz0naHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluaycgd2lkdGg9JzUwNC4wMHB0JyBoZWlnaHQ9JzI4OC4wMHB0JyB2aWV3Qm94PScwIDAgNTA0LjAwIDI4OC4wMCc+CjxnIGNsYXNzPSdzdmdsaXRlJz4KPGRlZnM+CiAgPHN0eWxlIHR5cGU9J3RleHQvY3NzJz48IVtDREFUQVsKICAgIC5zdmdsaXRlIGxpbmUsIC5zdmdsaXRlIHBvbHlsaW5lLCAuc3ZnbGl0ZSBwb2x5Z29uLCAuc3ZnbGl0ZSBwYXRoLCAuc3ZnbGl0ZSByZWN0LCAuc3ZnbGl0ZSBjaXJjbGUgewogICAgICBmaWxsOiBub25lOwogICAgICBzdHJva2U6ICMwMDAwMDA7CiAgICAgIHN0cm9rZS1saW5lY2FwOiByb3VuZDsKICAgICAgc3Ryb2tlLWxpbmVqb2luOiByb3VuZDsKICAgICAgc3Ryb2tlLW1pdGVybGltaXQ6IDEwLjAwOwogICAgfQogICAgLnN2Z2xpdGUgdGV4dCB7CiAgICAgIHdoaXRlLXNwYWNlOiBwcmU7CiAgICB9CiAgICAuc3ZnbGl0ZSBnLmdseXBoZ3JvdXAgcGF0aCB7CiAgICAgIGZpbGw6IGluaGVyaXQ7CiAgICAgIHN0cm9rZTogbm9uZTsKICAgIH0KICBdXT48L3N0eWxlPgo8L2RlZnM+CjxyZWN0IHdpZHRoPScxMDAlJyBoZWlnaHQ9JzEwMCUnIHN0eWxlPSdzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7Jy8+CjxkZWZzPgogIDxjbGlwUGF0aCBpZD0nY3BNQzR3TUh3MU1EUXVNREI4TUM0d01Id3lPRGd1TURBPSc+CiAgICA8cmVjdCB4PScwLjAwJyB5PScwLjAwJyB3aWR0aD0nNTA0LjAwJyBoZWlnaHQ9JzI4OC4wMCcgLz4KICA8L2NsaXBQYXRoPgo8L2RlZnM+CjxnIGNsaXAtcGF0aD0ndXJsKCNjcE1DNHdNSHcxTURRdU1EQjhNQzR3TUh3eU9EZ3VNREE9KSc+CjxyZWN0IHg9JzAuMDAnIHk9JzAuMDAnIHdpZHRoPSc1MDQuMDAnIGhlaWdodD0nMjg4LjAwJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjc1OyBzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7JyAvPgo8L2c+CjxkZWZzPgogIDxjbGlwUGF0aCBpZD0nY3BNQzR3TUh3eU5EWXVNek44TWpjdU9UWjhNakUzTGpJNSc+CiAgICA8cmVjdCB4PScwLjAwJyB5PScyNy45Nicgd2lkdGg9JzI0Ni4zMycgaGVpZ2h0PScxODkuMzMnIC8+CiAgPC9jbGlwUGF0aD4KPC9kZWZzPgo8ZyBjbGlwLXBhdGg9J3VybCgjY3BNQzR3TUh3eU5EWXVNek44TWpjdU9UWjhNakUzTGpJNSknPgo8cmVjdCB4PScwLjAwJyB5PScyNy45Nicgd2lkdGg9JzI0Ni4zMycgaGVpZ2h0PScxODkuMzMnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuMDA7IHN0cm9rZTogbm9uZTsgZmlsbDogI0ZGRkZGRjsnIC8+CjwvZz4KPGcgY2xpcC1wYXRoPSd1cmwoI2NwTUM0d01IdzFNRFF1TURCOE1DNHdNSHd5T0RndU1EQT0pJz4KPHJlY3QgeD0nMTQuMTcnIHk9Jzg0LjIyJyB3aWR0aD0nMjE3Ljk4JyBoZWlnaHQ9JzExOC45MCcgc3R5bGU9J3N0cm9rZS13aWR0aDogMC4wMDsgc3Ryb2tlOiBub25lOyBmaWxsOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nNjcuNzgsMTQ5LjUxIDczLjYyLDE0My42NyA4My41MywxNDMuNjcgOTEuOTIsMTQzLjY3IDk3LjU5LDE0My42NyAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzY3Ljc4LDE0OS41MSA3My42MiwxNDMuNjcgODMuNTMsMTQzLjY3IDkxLjkyLDE0My42NyA5Ny41OSwxNDMuNjcgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7JyAvPgo8cG9seWxpbmUgcG9pbnRzPSc2OS40NywxNTMuNTggNzMuNjIsMTUzLjU4IDgzLjUzLDE1My41OCA5My40NCwxNTMuNTggMTAzLjM1LDE1My41OCAxMTMuMjYsMTUzLjU4IDEyMy4xNywxNTMuNTggMTMzLjA3LDE1My41OCAxNDIuOTgsMTUzLjU4IDE1Mi44OSwxNTMuNTggMTYyLjgwLDE1My41OCAxNzIuNzEsMTUzLjU4IDE3NC43NywxNTEuNTEgMTc4LjI1LDE0OC4wNCAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzY5LjQ3LDE1My41OCA3My42MiwxNTMuNTggODMuNTMsMTUzLjU4IDkzLjQ0LDE1My41OCAxMDMuMzUsMTUzLjU4IDExMy4yNiwxNTMuNTggMTIzLjE3LDE1My41OCAxMzMuMDcsMTUzLjU4IDE0Mi45OCwxNTMuNTggMTUyLjg5LDE1My41OCAxNjIuODAsMTUzLjU4IDE3Mi43MSwxNTMuNTggMTc0Ljc3LDE1MS41MSAxNzguMjUsMTQ4LjA0ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTQ4Ljc0LDE0My42NyAxNTIuODksMTQzLjY3IDE2Mi44MCwxNDMuNjcgMTcxLjUzLDE0My42NyAxNzYuNDQsMTQzLjY3ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTQ4Ljc0LDE0My42NyAxNTIuODksMTQzLjY3IDE2Mi44MCwxNDMuNjcgMTcxLjUzLDE0My42NyAxNzYuNDQsMTQzLjY3ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTA5LjEwLDE0My42NyAxMTMuMjYsMTQzLjY3IDEyMy4xNywxNDMuNjcgMTMxLjU2LDE0My42NyAxMzcuMjMsMTQzLjY3ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTA5LjEwLDE0My42NyAxMTMuMjYsMTQzLjY3IDEyMy4xNywxNDMuNjcgMTMxLjU2LDE0My42NyAxMzcuMjMsMTQzLjY3ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTA3LjQyLDEzOS42MCAxMTMuMjYsMTMzLjc2IDEyMy4xNywxMzMuNzYgMTMzLjA3LDEzMy43NiAxNDIuOTgsMTMzLjc2IDE1Mi44OSwxMzMuNzYgMTYyLjgwLDEzMy43NiAxNzIuNzEsMTMzLjc2IDE3NC43NywxMzUuODMgMTc4LjI1LDEzOS4zMCAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzEwNy40MiwxMzkuNjAgMTEzLjI2LDEzMy43NiAxMjMuMTcsMTMzLjc2IDEzMy4wNywxMzMuNzYgMTQyLjk4LDEzMy43NiAxNTIuODksMTMzLjc2IDE2Mi44MCwxMzMuNzYgMTcyLjcxLDEzMy43NiAxNzQuNzcsMTM1LjgzIDE3OC4yNSwxMzkuMzAgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7JyAvPgo8cG9seWdvbiBwb2ludHM9Jzk3LjU5LDE0My42NyA5Mi40NiwxNDEuMjcgOTIuNDYsMTQ2LjA2ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOyBmaWxsOiAjNTg2MzZEOycgLz4KPHBvbHlnb24gcG9pbnRzPScxNzguMjUsMTQ4LjA0IDE3My42MywxNDkuNzIgMTc2LjU3LDE1Mi42NSAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgZmlsbDogIzU4NjM2RDsnIC8+Cjxwb2x5Z29uIHBvaW50cz0nMTc2LjQ0LDE0My42NyAxNzEuOTksMTQxLjU5IDE3MS45OSwxNDUuNzQgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7IGZpbGw6ICM1ODYzNkQ7JyAvPgo8cG9seWdvbiBwb2ludHM9JzEzNy4yMywxNDMuNjcgMTMyLjA5LDE0MS4yNyAxMzIuMDksMTQ2LjA2ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOyBmaWxsOiAjNTg2MzZEOycgLz4KPHBvbHlnb24gcG9pbnRzPScxNzguMjUsMTM5LjMwIDE3Ni41NywxMzQuNjggMTczLjYzLDEzNy42MiAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgZmlsbDogIzU4NjM2RDsnIC8+CjxjaXJjbGUgY3g9JzYzLjcyJyBjeT0nMTUzLjU4JyByPSc0LjI1JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjAyOyBzdHJva2U6ICMzNDQyNEQ7IGZpbGw6ICNGRkZGRkY7JyAvPgo8Y2lyY2xlIGN4PScxMDMuMzUnIGN5PScxNDMuNjcnIHI9JzQuMjUnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMDI7IHN0cm9rZTogIzAwNzJCMjsgZmlsbDogIzAwNzJCMjsnIC8+CjxjaXJjbGUgY3g9JzE4Mi42MicgY3k9JzE0My42Nycgcj0nNC42OCcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4wMjsgc3Ryb2tlOiAjRDU1RTAwOyBmaWxsOiAjRDU1RTAwOycgLz4KPGNpcmNsZSBjeD0nMTQyLjk4JyBjeT0nMTQzLjY3JyByPSc0LjI1JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjAyOyBzdHJva2U6ICMzNDQyNEQ7IGZpbGw6ICNGRkZGRkY7JyAvPgo8dGV4dCB4PSc2My43MicgeT0nMTY4LjI1JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBzdHlsZT0nZm9udC1zaXplOiA5LjEwcHg7ZmlsbDogIzI0MjkyRTsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSc2LjU2cHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+QzwvdGV4dD4KPHRleHQgeD0nOTcuNzUnIHk9JzEzNS41MCcgdGV4dC1hbmNob3I9J21pZGRsZScgc3R5bGU9J2ZvbnQtc2l6ZTogOS4xMHB4O2ZpbGw6ICMyNDI5MkU7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nNi4wNnB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPlg8L3RleHQ+Cjx0ZXh0IHg9JzE5NC4yNCcgeT0nMTQ2LjkyJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBzdHlsZT0nZm9udC1zaXplOiA5LjEwcHg7ZmlsbDogIzI0MjkyRTsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSc2LjA2cHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+WTwvdGV4dD4KPHRleHQgeD0nMTQyLjk4JyB5PScxMzAuNDAnIHRleHQtYW5jaG9yPSdtaWRkbGUnIHN0eWxlPSdmb250LXNpemU6IDkuMTBweDtmaWxsOiAjMjQyOTJFOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzcuNThweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5NPC90ZXh0Pgo8dGV4dCB4PScxNC4xNycgeT0nNjYuNzQnIHN0eWxlPSdmb250LXNpemU6IDkuMDBweDtmaWxsOiAjNTg2MzZEOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzEwNC4wMHB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPlVuYWRqdXN0ZWQ6IG5vIGNvdmFyaWF0ZXM8L3RleHQ+Cjx0ZXh0IHg9JzE0LjE3JyB5PSc1MC4wMScgc3R5bGU9J2ZvbnQtc2l6ZTogMTEuMDBweDsgZm9udC13ZWlnaHQ6IGJvbGQ7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nNTkuOTFweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5VbmFkanVzdGVkPC90ZXh0Pgo8L2c+CjxkZWZzPgogIDxjbGlwUGF0aCBpZD0nY3BNalUzTGpZM2ZEVXdOQzR3TUh3eU55NDVObnd5TVRjdU1qaz0nPgogICAgPHJlY3QgeD0nMjU3LjY3JyB5PScyNy45Nicgd2lkdGg9JzI0Ni4zMycgaGVpZ2h0PScxODkuMzMnIC8+CiAgPC9jbGlwUGF0aD4KPC9kZWZzPgo8ZyBjbGlwLXBhdGg9J3VybCgjY3BNalUzTGpZM2ZEVXdOQzR3TUh3eU55NDVObnd5TVRjdU1qaz0pJz4KPHJlY3QgeD0nMjU3LjY3JyB5PScyNy45Nicgd2lkdGg9JzI0Ni4zMycgaGVpZ2h0PScxODkuMzMnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuMDA7IHN0cm9rZTogbm9uZTsgZmlsbDogI0ZGRkZGRjsnIC8+CjwvZz4KPGcgY2xpcC1wYXRoPSd1cmwoI2NwTUM0d01IdzFNRFF1TURCOE1DNHdNSHd5T0RndU1EQT0pJz4KPHJlY3QgeD0nMjcxLjg0JyB5PSc4NC4yMicgd2lkdGg9JzIxNy45OCcgaGVpZ2h0PScxMTguOTAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuMDA7IHN0cm9rZTogbm9uZTsgZmlsbDogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzMyNy4xNCwxNDcuODIgMzMxLjI5LDE0My42NyAzNDEuMjAsMTQzLjY3IDM0OS41OSwxNDMuNjcgMzU1LjI2LDE0My42NyAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzMyNy4xNCwxNDcuODIgMzMxLjI5LDE0My42NyAzNDEuMjAsMTQzLjY3IDM0OS41OSwxNDMuNjcgMzU1LjI2LDE0My42NyAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzMyNy4xNCwxNTMuNTggMzMxLjI5LDE1My41OCAzNDEuMjAsMTUzLjU4IDM1MS4xMSwxNTMuNTggMzYxLjAyLDE1My41OCAzNzAuOTMsMTUzLjU4IDM4MC44MywxNTMuNTggMzkwLjc0LDE1My41OCA0MDAuNjUsMTUzLjU4IDQxMC41NiwxNTMuNTggNDIwLjQ3LDE1My41OCA0MzAuMzgsMTUzLjU4IDQzMi40NCwxNTEuNTEgNDM1LjkyLDE0OC4wNCAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzMyNy4xNCwxNTMuNTggMzMxLjI5LDE1My41OCAzNDEuMjAsMTUzLjU4IDM1MS4xMSwxNTMuNTggMzYxLjAyLDE1My41OCAzNzAuOTMsMTUzLjU4IDM4MC44MywxNTMuNTggMzkwLjc0LDE1My41OCA0MDAuNjUsMTUzLjU4IDQxMC41NiwxNTMuNTggNDIwLjQ3LDE1My41OCA0MzAuMzgsMTUzLjU4IDQzMi40NCwxNTEuNTEgNDM1LjkyLDE0OC4wNCAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzQwNi40MSwxNDMuNjcgNDEwLjU2LDE0My42NyA0MjAuNDcsMTQzLjY3IDQyOS4yMCwxNDMuNjcgNDM0LjExLDE0My42NyAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzQwNi40MSwxNDMuNjcgNDEwLjU2LDE0My42NyA0MjAuNDcsMTQzLjY3IDQyOS4yMCwxNDMuNjcgNDM0LjExLDE0My42NyAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzM2Ni43NywxNDMuNjcgMzcwLjkzLDE0My42NyAzODAuODMsMTQzLjY3IDM4OS4yMywxNDMuNjcgMzk0LjkwLDE0My42NyAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzM2Ni43NywxNDMuNjcgMzcwLjkzLDE0My42NyAzODAuODMsMTQzLjY3IDM4OS4yMywxNDMuNjcgMzk0LjkwLDE0My42NyAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzM2NS4wOSwxMzkuNjAgMzcwLjkzLDEzMy43NiAzODAuODMsMTMzLjc2IDM5MC43NCwxMzMuNzYgNDAwLjY1LDEzMy43NiA0MTAuNTYsMTMzLjc2IDQyMC40NywxMzMuNzYgNDMwLjM4LDEzMy43NiA0MzIuNDQsMTM1LjgzIDQzNS45MiwxMzkuMzAgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAzLjU0OyBzdHJva2U6ICNGRkZGRkY7JyAvPgo8cG9seWxpbmUgcG9pbnRzPSczNjUuMDksMTM5LjYwIDM3MC45MywxMzMuNzYgMzgwLjgzLDEzMy43NiAzOTAuNzQsMTMzLjc2IDQwMC42NSwxMzMuNzYgNDEwLjU2LDEzMy43NiA0MjAuNDcsMTMzLjc2IDQzMC4zOCwxMzMuNzYgNDMyLjQ0LDEzNS44MyA0MzUuOTIsMTM5LjMwICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOycgLz4KPHBvbHlnb24gcG9pbnRzPSczNTUuMjYsMTQzLjY3IDM1MC4xMywxNDEuMjcgMzUwLjEzLDE0Ni4wNiAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgZmlsbDogIzU4NjM2RDsnIC8+Cjxwb2x5Z29uIHBvaW50cz0nNDM1LjkyLDE0OC4wNCA0MzEuMzAsMTQ5LjcyIDQzNC4yNCwxNTIuNjUgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7IGZpbGw6ICM1ODYzNkQ7JyAvPgo8cG9seWdvbiBwb2ludHM9JzQzNC4xMSwxNDMuNjcgNDI5LjY2LDE0MS41OSA0MjkuNjYsMTQ1Ljc0ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOyBmaWxsOiAjNTg2MzZEOycgLz4KPHBvbHlnb24gcG9pbnRzPSczOTQuOTAsMTQzLjY3IDM4OS43NiwxNDEuMjcgMzg5Ljc2LDE0Ni4wNiAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgZmlsbDogIzU4NjM2RDsnIC8+Cjxwb2x5Z29uIHBvaW50cz0nNDM1LjkyLDEzOS4zMCA0MzQuMjQsMTM0LjY4IDQzMS4zMCwxMzcuNjIgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7IGZpbGw6ICM1ODYzNkQ7JyAvPgo8cmVjdCB4PSczMTcuMTMnIHk9JzE0OS4zMicgd2lkdGg9JzguNTAnIGhlaWdodD0nOC41MCcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4wMjsgc3Ryb2tlOiAjMzQ0MjREOyBmaWxsOiAjRERFMkU2OycgLz4KPGNpcmNsZSBjeD0nMzYxLjAyJyBjeT0nMTQzLjY3JyByPSc0LjI1JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjAyOyBzdHJva2U6ICMwMDcyQjI7IGZpbGw6ICMwMDcyQjI7JyAvPgo8Y2lyY2xlIGN4PSc0NDAuMjgnIGN5PScxNDMuNjcnIHI9JzQuNjgnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMDI7IHN0cm9rZTogI0Q1NUUwMDsgZmlsbDogI0Q1NUUwMDsnIC8+CjxjaXJjbGUgY3g9JzQwMC42NScgY3k9JzE0My42Nycgcj0nNC4yNScgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4wMjsgc3Ryb2tlOiAjMzQ0MjREOyBmaWxsOiAjRkZGRkZGOycgLz4KPHRleHQgeD0nMzIxLjM4JyB5PScxNjguMjUnIHRleHQtYW5jaG9yPSdtaWRkbGUnIHN0eWxlPSdmb250LXNpemU6IDkuMTBweDtmaWxsOiAjMjQyOTJFOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzYuNTZweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5DPC90ZXh0Pgo8dGV4dCB4PSczNTUuNDInIHk9JzEzNS41MCcgdGV4dC1hbmNob3I9J21pZGRsZScgc3R5bGU9J2ZvbnQtc2l6ZTogOS4xMHB4O2ZpbGw6ICMyNDI5MkU7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nNi4wNnB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPlg8L3RleHQ+Cjx0ZXh0IHg9JzQ1MS45MScgeT0nMTQ2LjkyJyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBzdHlsZT0nZm9udC1zaXplOiA5LjEwcHg7ZmlsbDogIzI0MjkyRTsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSc2LjA2cHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+WTwvdGV4dD4KPHRleHQgeD0nNDAwLjY1JyB5PScxMzAuNDAnIHRleHQtYW5jaG9yPSdtaWRkbGUnIHN0eWxlPSdmb250LXNpemU6IDkuMTBweDtmaWxsOiAjMjQyOTJFOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzcuNThweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5NPC90ZXh0Pgo8dGV4dCB4PScyNzEuODQnIHk9JzY2Ljc0JyBzdHlsZT0nZm9udC1zaXplOiA5LjAwcHg7ZmlsbDogIzU4NjM2RDsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSc1OS41MHB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPkFkanVzdGVkIGZvcjogQzwvdGV4dD4KPHRleHQgeD0nMjcxLjg0JyB5PSc1MC4wMScgc3R5bGU9J2ZvbnQtc2l6ZTogMTEuMDBweDsgZm9udC13ZWlnaHQ6IGJvbGQ7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nMTA4LjQycHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+VG90YWwgZWZmZWN0IG9mIFggb24gWTwvdGV4dD4KPHJlY3QgeD0nMTcyLjIyJyB5PScyNTguMDEnIHdpZHRoPScxMS4zNCcgaGVpZ2h0PScxMS4zNCcgc3R5bGU9J3N0cm9rZS13aWR0aDogMC4wMDsgc3Ryb2tlOiBub25lOyBmaWxsOiAjRkZGRkZGOycgLz4KPGNpcmNsZSBjeD0nMTc3Ljg5JyBjeT0nMjYzLjY3JyByPSczLjI2JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjYwOyBzdHJva2U6ICMwMDcyQjI7IGZpbGw6ICMwMDcyQjI7JyAvPgo8cmVjdCB4PScyMzMuMjEnIHk9JzI1OC4wMScgd2lkdGg9JzExLjM0JyBoZWlnaHQ9JzExLjM0JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjAwOyBzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7JyAvPgo8Y2lyY2xlIGN4PScyMzguODgnIGN5PScyNjMuNjcnIHI9JzMuMjYnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuNjA7IHN0cm9rZTogI0Q1NUUwMDsgZmlsbDogI0Q1NUUwMDsnIC8+CjxyZWN0IHg9JzE3Mi4yMicgeT0nMjczLjgzJyB3aWR0aD0nMTEuMzQnIGhlaWdodD0nMTEuMzQnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuMDA7IHN0cm9rZTogbm9uZTsgZmlsbDogI0ZGRkZGRjsnIC8+CjxyZWN0IHg9JzE3NC42MycgeT0nMjc2LjI0JyB3aWR0aD0nNi41MicgaGVpZ2h0PSc2LjUyJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjYwOyBzdHJva2U6ICMzNDQyNEQ7IGZpbGw6ICNEREUyRTY7JyAvPgo8cmVjdCB4PScyMzMuMjEnIHk9JzI3My44Mycgd2lkdGg9JzExLjM0JyBoZWlnaHQ9JzExLjM0JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjAwOyBzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7JyAvPgo8Y2lyY2xlIGN4PScyMzguODgnIGN5PScyNzkuNTAnIHI9JzMuMjYnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuNjA7IHN0cm9rZTogIzM0NDI0RDsgZmlsbDogI0ZGRkZGRjsnIC8+Cjx0ZXh0IHg9JzE4OC4wNCcgeT0nMjY2LjU0JyBzdHlsZT0nZm9udC1zaXplOiA4LjAwcHg7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nMzMuODNweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5FeHBvc3VyZTwvdGV4dD4KPHRleHQgeD0nMjQ5LjAzJyB5PScyNjYuNTQnIHN0eWxlPSdmb250LXNpemU6IDguMDBweDsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSczMi40N3B4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPk91dGNvbWU8L3RleHQ+Cjx0ZXh0IHg9JzE4OC4wNCcgeT0nMjgyLjM2JyBzdHlsZT0nZm9udC1zaXplOiA4LjAwcHg7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nMzEuMTZweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5BZGp1c3RlZDwvdGV4dD4KPHRleHQgeD0nMjQ5LjAzJyB5PScyODIuMzYnIHN0eWxlPSdmb250LXNpemU6IDguMDBweDsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSc4Mi43NXB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPk9ic2VydmVkLCBub3QgYWRqdXN0ZWQ8L3RleHQ+CjwvZz4KPC9nPgo8L3N2Zz4K" alt style="display: block; margin: auto;" /></p>
+<p>Every panel uses the same physical scale, including when titles
+differ in length. Use <code>save_metro_dag()</code> to export the result
+at journal dimensions. Nudge an individual label without changing
+geometry using, for example,
+<code>label_nudge = list(C = c(0, 2))</code> to move it 2 mm upwards.
+Supply <code>node_groups</code> and <code>node_group_colours</code> as
+shared comparison arguments, rather than inside individual views. Every
+panel then keeps the same category numbers and one combined legend.</p>
+<p>With the optional DAGitty package installed, directed DAGitty DAGs
+can be passed directly to <code>metro_dag()</code>. Isolates and
+exposure/outcome/adjusted/latent statuses are retained. Other edge types
+are rejected explicitly.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="fu">check_metro_adjustment</span>(adjusted) <span class="co"># Valid total-effect adjustment for this DAG</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">check_metro_adjustment</span>(crude)   <span class="co"># Invalid: C confounds X and Y</span></span></code></pre></div>
+<p>These checks concern graphical identification of a total effect by
+adjustment; they do not validate the assumed graph, positivity or the
+statistical estimator.</p>
+</div>
+<div id="layout-algorithm" class="section level2">
+<h2>Layout algorithm</h2>
+<ol style="list-style-type: decimal">
+<li>Validate a non-empty, simple directed acyclic graph and assign
+strict ranks. Longest-path layering initializes the default; supplied
+numeric ranks retain their order, including fractional ranks.
+Sink-aligned ranks are available through
+<code>layering = &quot;sinks&quot;</code>. The deprecated <code>&quot;shortest&quot;</code>
+option now uses sink-aligned ranks because shortest-path ranks are not
+generally monotone along edges.</li>
+<li>Expand each long edge into private waypoints, one at each
+intermediate rank. Crossing reduction can now account for each occupied
+rank. Waypoints are excluded from the public node table and from the
+original graph.</li>
+<li>Use alternating barycenter or median sweeps, retain the best
+crossing count, and perform local swaps that strictly improve it.</li>
+<li>Align neighbouring ranks with isotonic compaction, preserving order
+and station separation. Choose each rank gap independently.</li>
+<li>Route through the waypoints with vertical and 45-degree segments,
+penalising occupied tracks, intersections, and bends. Short edges are
+routed first, with deterministic ties. Leave shared sources early and
+approach shared sinks late to avoid crossing simple fans. This is a
+heuristic, not a global optimum.</li>
+<li>Simplify complete arrows using straight, one-bend, and two-bend
+candidates. A candidate must improve conflicts, bends or length, avoid
+unrelated stations, and not increase crossings or shared track length.
+This removes avoidable staircases at waypoint boundaries; detours needed
+for a clear route are retained. The bounded candidate search does not
+claim a global minimum bend count.</li>
+<li>Balance fans and their middle through-routes where station spacing
+permits. Accept more symmetric node positions only when crossings,
+pairwise shared track length, bends and total edge length do not
+increase and every route remains clear of unrelated stations.</li>
+<li>Consider crossing arrows in pairs, keeping node positions fixed. A
+joint move must strictly reduce crossings without increasing pairwise
+shared track length or total edge length, and may add at most one bend.
+Routes must stay clear of unrelated stations. Try at most 24 crossing
+pairs (48 when <code>align</code> groups are given), with at most 24
+shortlisted candidates per arrow, per component. This can escape a local
+dead end in which either arrow alone would overlap the other. The
+annotated U/C example has zero crossings and eight bends, versus one
+crossing and seven bends before this step. Outer bend alignment and the
+straight central chain remain.</li>
+<li>Try to straighten the outer arrows of balanced fans. Align their
+endpoints and compact the gap, or move only the outer endpoints when
+compaction is blocked. Try at most 24 placements per component. Accept a
+placement only when total bends decrease, crossings, pairwise
+shared-track length and total line length do not increase, station
+spacing and clearance remain safe, and already straight arrows stay
+straight. All edges must retain their causal direction. With explicit
+user ranks a placement must keep every node in its rank, so only
+complete ranks move; alignment groups skip this placement step. The
+annotated example now has straight C-to-X and S-to-X arrows, four bends,
+and zero crossings. Its middle chain and aligned outer bends
+remain.</li>
+<li>Simplify sections of remaining bent arrows while keeping their
+endpoints and all stations fixed. Short source/destination stubs and
+points near existing bends let a simple section replace a staircase even
+when the complete arrow still needs more than two bends. Accept only
+strictly fewer bends without increasing crossings, pairwise shared-track
+length or total line length, and retain clearance from unrelated
+stations: at least four grid units or the previous distance if smaller,
+with a floor of 0.8. Over at most two passes, attempt 24 routes per
+component, considering 24 sections and checking at most 128 shortlisted
+candidates per attempt. Explicit ranks are preserved. This is a bounded
+local search, not a guarantee of minimum bend count.</li>
+<li>Compact gaps between whole ranks by removing the same number of
+vertical steps from every route spanning a gap. Preserve rank order and
+ties, including explicit ranks, four-unit station spacing, and existing
+route clearance up to four units with a 0.8-unit floor. Protect existing
+final approaches up to three steps. Try at most 24 candidates over two
+passes, accepting no increase in crossings, shared-track length, bends
+or length.</li>
+<li>Lengthen final approaches shorter than three steps when an earlier
+run in the same direction can donate steps. This moves bends upstream
+without moving stations, adding bends or changing total length. Keep the
+same geometry and clearance safeguards; check at most 24 candidates per
+component. Some short approaches remain when neighbouring routes block
+the change.</li>
+<li>Compact the transverse node arrangement. Connected straight arrows
+impose relative offsets when a rank gap shrinks. Move their components
+towards scaled or grid-aligned positions while preserving rank
+membership, ties, within-rank order and four-unit node spacing. Try at
+most eight feasible placements per component, with short-first and
+long-first routing orders. A route-step work budget reduces attempts for
+larger components and can skip this refinement entirely. Resize original
+route shapes and consider simple routes, then straighten and lengthen
+approaches. Accept only a smaller transverse extent with no increase in
+causal extent, crossings, shared-track length, bends or length. Already
+straight arrows stay straight; unrelated stations retain at least 0.8
+grid units of route clearance. Previous whitespace may shrink. After
+accepting a placement, repeat the bounded gap and approach refinements.
+Labels are placed later, so geometric improvement can still leave label
+warnings.</li>
+<li>Reconsider automatic rank assignments. Move a node towards its
+neighbours when doing so reduces total incident rank span, or try
+equal-span moves for one-parent, one-child intermediates. Keep every
+edge strictly forward. Prioritize per-edge span savings, then lower
+degree and node name. Try at most three component rebuilds, further
+limited to floor(12,000 / (route steps × arrows)); larger components may
+skip this step. Trial ranks stay fixed during rebuilding, preventing
+recursive searches. Continue from accepted moves within the shared
+rebuild budget. Require smaller area without extra crossings or bends. A
+strict crossing reduction may spend 5% more total line length and 10% of
+either extent relative to the search input. Otherwise neither extent nor
+line length may grow. A longer shared diagonal requires strictly fewer
+crossings and no extra pairwise shared grid steps. Retain four-unit
+station spacing and 0.8-unit clearance. Individual routes, within-rank
+orders and metro path colours can change. Explicit ranks skip
+reassignment and retain their order and ties. This bounded search does
+not guarantee minimum area or label clearance.</li>
+<li>For small components, compare child-directed coordinates and a
+reversed initial ordering with the established drawing. Rebuild each
+through the same pipeline, including rank refinement for automatic
+ranks, without recursively searching starting points; explicit ranks
+stay fixed in every start. Try at most two alternatives, further limited
+to floor(4,000 / (route steps × arrows)). Alignment groups,
+<code>ordering = &quot;none&quot;</code> and zero sweeps skip this search.
+Crossings and pairwise shared-track length cannot increase. Strictly
+fewer crossings can spend one bend per removed crossing (at most two
+overall), 5% extra line length and 10% of either extent relative to the
+original drawing. At equal crossings, neither extent nor line length can
+grow. Up to two extra bends require at least 15% less area and a lower
+<code>bends + length / 20 + sqrt(area) / 4</code> score. Shared-length
+gains take priority within these guards. Require four-unit station
+spacing and 0.8-unit route clearance. The gallery’s accepted variants
+reduce bends or length and area without worsening these metrics.</li>
+<li>Relax source positions towards their children, using the child
+median and nearby transverse positions and, with automatic ranks,
+feasible later causal positions; explicit ranks admit transverse moves
+only. Reroute incident and newly obstructed arrows together. Compare at
+most 64 candidates over four passes, further limited to floor(120,000 /
+(route steps × arrows)). Alignment groups, disabled ordering and zero
+sweeps skip this pass. Do not increase crossings, pairwise shared
+length, bends, line length or either extent. Preserve straight arrows,
+four-unit station spacing and 0.8-unit route clearance. Do not add
+transverse direction reversals, including in subsequent gap/arrangement
+compaction. Automatic source ranks and within-rank orders can change;
+the graph and analysis roles do not.</li>
+<li>Place low-degree intermediates between their parents and children,
+within their rank when ranks are explicit. Protect collinear straight
+through-chains, or the straight arrow with the greatest causal span when
+no through-chain exists. An isolated side arrow may gain a bend while
+its neighbour straightens. Try at most 24 placements, further limited to
+floor(60,000 / (route steps × arrows)), and accept one best move.
+Alignment groups, disabled ordering and zero sweeps skip this pass.
+Evaluate final half-grid routes, requiring smaller area without more
+crossings, shared length, line length, either extent or any arrow’s
+transverse reversals. One extra bend requires at least 15% less area,
+two at least 25%, and a lower score: area ratio + 0.5 × length ratio +
+0.1 × extra bends. Crossings then shared length take priority within
+those guards. Preserve four-unit station spacing and 0.8-unit
+unrelated-station clearance. Automatic ranks and within-rank orders
+reflect the new geometry; labels and roles stay unchanged. Apply the
+same bounds to unit-grid routes, since the half-grid pass may skip a
+packed drawing under its work limit.</li>
+<li>For automatic ranks, start again from other automatic layerings: the
+minimum-span layering, which moves each node to the end of its legal
+rank interval on the side with more arrows until the total rank span
+stops falling, and the other of the source- and sink-aligned layerings.
+Skip a layering whose rank order equals one already tried. Try at most
+two, further limited to floor(8,000 / (route steps × arrows)). Each
+trial runs steps 2-13 and is screened against the best drawing before
+step 16 under the step 15 rule. The best trial then receives steps 14,
+16 and 17, and is kept only when the step 15 rule still prefers it to
+the relaxed drawing from the requested layering: relaxation can recover
+the gain the screen saw. Bends, shared length and line length count from
+the relaxed drawing; a crossing reduction keeps its 10% extent allowance
+over the drawing the search started from, since relaxation compacts that
+drawing first. Explicit ranks/alignment, <code>ordering = &quot;none&quot;</code>
+and zero sweeps skip this step.</li>
+<li>After placement and component packing, try the same routing grammars
+on a doubled integer grid, then rescale to half-unit steps. Stations,
+ranks, explicit alignment and straight arrows stay fixed. Accept a
+strict geometry improvement without more crossings, shared length,
+bends, line length, routed extent or transverse reversals on any arrow.
+Scale the required station clearance too: 1.6 on the doubled grid
+retains 0.8 layout units. Skip drawings with 2 × route steps × arrows
+&gt; 400,000. Earlier passes route one arrow at a time, so a bending
+sibling can take the straight track between two stations on one line and
+push the arrow that joins them onto a parallel lane with a hook at each
+end, as in a five-mediator fan. The pass therefore also gives such
+arrows their straight track, reroutes (crossings first) the bending
+arrows that then share that track, and keeps that result when it meets
+the same guards with no more crossings or bends than the plain search.
+This attempt roughly doubles the pass, so it is made only up to 2 ×
+route steps × arrows = 250,000. Only geometrically changed arrows
+receive half-unit rows; unchanged arrows keep their rows. This pass runs
+after every earlier unit-grid search, including rank rebuilds.</li>
+<li>Rotate the geometry to the requested direction. The stored geometry
+remains monotone and preserves every original edge and its
+endpoints.</li>
+</ol>
+<p>Refinement and metro path-cover ties use node names, and path colour
+indices follow the path-source name order. Reordering equivalent graph
+inputs therefore retains default geometry and styling.
+<code>ordering = &quot;none&quot;</code> deliberately retains the supplied vertex
+order. Explicit ranks can be named by node or supplied in vertex order;
+only their ordering and ties determine layers, not numeric gaps. Every
+node keeps its supplied rank. The gaps between layers and the order and
+transverse positions within a layer remain free, so the placement
+refinements above still run with moves restricted to those freedoms,
+while rank reassignment is skipped. Automatic layers, within-layer
+orders and gap metadata reflect the refined positions. Source- and
+sink-aligned layering specify starting ranks rather than fixed final
+positions; use explicit <code>rank</code> values when those ties must
+remain.</p>
+<p>For repeated measures, <code>align = list(c(&quot;X1&quot;, &quot;X2&quot;, &quot;X3&quot;))</code>
+explicitly names stations that share a row in a horizontal drawing, or a
+column in a vertical drawing. Supply <code>rank</code> separately for
+wave ordering. The algorithm never infers repeated-variable identity or
+adjustment recommendations from names. Alignment can add crossings,
+bends and space: in README DAG 6 it gives eight crossings instead of
+five, and area 207 instead of 180, while keeping both repeated chains
+straight. The separately rendered rank-only example makes that choice
+visible.</p>
+<p>Station fan placement preserves one complete straight arrow’s bearing
+when possible. Displaced incoming attachments blend tangentially into
+their radial arrow shafts if the final device-space strokes, heads,
+station outlines and figure bounds remain clear. Otherwise the previous
+attachment is retained. Tied bearings follow the first geometric
+divergence looking out from the station; endpoint names break only
+geometric ties. A source port can join a nearby branch after it
+diverges, rather than return to the shared track. Its cubic control
+points must be monotone in the original bearing and outward transverse
+direction. The join is limited to 12 mm of the original shaft and goes
+through the same final ink-clearance checks. These attachment changes do
+not alter stored routes. The stored grid routes and causal topology are
+unchanged by rendering.</p>
+<p><code>layout_metrics()</code> reports
+<code>shared_track_length</code> in layout units alongside
+<code>overlap_segments</code>. The former sums each overlapping pair’s
+actual shared length, including partial overlaps; a track shared by
+three arrows contributes three times its length. Device diagnostics
+remain necessary because labels, station sizes and fanned attachments
+are added after geometry is measured.</p>
+<p>Reused layouts are checked before plotting and computing
+<code>layout_metrics()</code>. They must contain exactly one node row
+per graph vertex and one continuous route per graph edge. Coordinates
+must be finite real numbers, with unique numeric <code>segment</code>
+ordering values within each edge. Adjacent segments must share endpoints
+exactly; the route must join the coordinates of its named source and
+destination. Incomplete routes are rejected, so exports cannot silently
+bridge a deleted step or reconnect a moved station. Row permutations and
+opaque route IDs remain supported without modifying the stored tables.
+Empty string IDs and distinct numeric IDs with identical printed forms
+remain separate during metrics and attachment placement.
+<code>count_crossings()</code> counts the places where one arrow passes
+to the other side of another, so arrows that fork from or merge into a
+station, or share a section and leave it on the sides they entered, are
+not crossings; the refinement passes above compare contact points, which
+also count such forks. On a standalone segment table it still permits
+gaps and compares a route with gaps piece by piece. Redundant
+zero-length steps are ignored for drawing, attachment bearings and
+straight-run overlap metrics. A route with no nonzero segment instead
+reports an <code>edge_zero_length</code> error at draw time, identifying
+its source and destination. Recompute such geometry or give its
+endpoints distinct positions; changing the output size cannot make a
+collapsed route visible. Stored rows remain unchanged.</p>
+<p>The regular grid and separated waypoints prevent a long route from
+running through unrelated nodes. Shared tracks and crossings can remain
+in dense examples. There is no hidden bundling or causal edge deletion.
+The bounded joint search is an additional runtime cost and does not
+establish that any remaining crossing is unavoidable.</p>
+</div>
+<div id="rendering-at-the-actual-output-size" class="section level2">
+<h2>Rendering at the actual output size</h2>
+<p>The renderer uses millimetres on the active graphics device. It trims
+routes to station rims and fans incident attachments apart where several
+edges approach from the same direction. These short physical attachments
+need not be exactly 45 degrees; the stored layout remains octilinear.
+High-degree stations grow slightly to accommodate the arrows. A straight
+final approach keeps each arrowhead aligned with its shaft and directed
+toward the destination rim.</p>
+<p>Labels are wrapped, including identifiers without spaces (after
+<code>_</code>, <code>.</code>, <code>-</code> and <code>/</code>, and
+at camelCase boundaries), measured with the selected font, and placed
+among compass positions using node, route, label, and boundary collision
+costs. A label also costs more when another arrow runs between it and
+its station, cutting it off, and when it passes within 1.5 mm of a route
+without touching it; farther rings cost more, so that clearance moves a
+label only a little. <code>diagnose_metro_dag()</code> reports labels
+left cut off more than 7 mm from their station as
+<code>label_association</code>. Placement is checked against the final
+trimmed routes, their stroke widths and filled arrowheads, and
+recomputed on resizing and export. Some crowded figures cannot fit all
+labels; warnings identify remaining collisions so the analyst can
+increase the output size or abbreviate labels. Custom
+<code>fontface</code>, <code>lineheight</code>, and text
+<code>colour</code> are supported; arbitrary <code>geom_text()</code>
+arguments are not used by this renderer. Wrapping uses character limits
+and the available physical width; set <code>label_wrap = NULL</code> to
+keep manual line breaks without automatic wrapping. Joint pair
+reconsideration can free a station’s nearby slot when another label has
+occupied it. Up to 24 pair attempts over two passes compare 16
+shortlisted positions plus the current choice per label; sets above 32
+nonempty labels skip the pair search. Association costs discourage
+labels closer to another station. If conflicts remain, up to two
+placements try physical reflows at 75% and 50% of the original label
+width for up to six affected labels. Accept only fewer conflicts without
+increasing any of station, route, label or boundary obstructions. Words
+and intentional newlines are retained; unresolved conflicts still
+produce diagnostics. These bounded searches do not guarantee clearance.
+Within each original line, automatic wrapping moves a preceding word
+onto a solitary numeric line when the pair fits. This keeps short
+word/number groups together without changing words, exceeding the wrap
+width or overriding intentional line breaks. It does not identify
+repeated variables. Manual label nudges are applied afterwards and
+included in collision checks. Placement respects the final theme’s plot
+margins, including zero margins. Titles, subtitles and captions are
+measured and wrapped on the drawing device, including ordinary printing
+and <code>ggplot2::ggsave()</code>. If station and arrow clearance would
+consume an edge or a route would overlap an unrelated station, rendering
+stops and identifies the conflict. Attachments entering their own source
+or destination station are also rejected. Arrowheads are drawn after
+route casings to preserve their visibility at crossings. Route and
+station outline widths use physical millimetres. Automatic export height
+follows the displayed panel proportions, including fixed coordinate
+ratios, theme aspect ratios and flipped comparison panels.
+<code>save_metro_dag()</code> preserves an existing output file if
+rendering fails and accepts an existing output directory through
+<code>path</code>. Exporting a layout and failed comparison construction
+preserve ggplot2’s previous last plot. Comparisons accept
+<code>newpage</code> and <code>vp</code> during printing for composition
+in grid viewports. Adjustment subtitles fall back to node identifiers
+when a selected covariate’s display label is blank.</p>
+<p>The default publication style uses fine charcoal routes and a white
+background. <code>style = &quot;metro&quot;</code> uses path-cover colours;
+<code>style = &quot;monochrome&quot;</code> keeps roles usable without colour.
+Path colours have no automatic causal interpretation.</p>
+</div>
+<div id="diagnostics-and-limitations" class="section level2">
+<h2>Diagnostics and limitations</h2>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="fu">layout_metrics</span>(<span class="fu">attr</span>(p, <span class="st">&quot;metrodag_layout&quot;</span>))</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="co">#&gt;   nodes edges crossings total_bends mean_bends total_edge_length</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt; 1     6     8         0           4        0.5          66.28427</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt;   maximum_edge_length area aspect_ratio node_spacing_variance</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt; 1            15.65685  144         2.25              16.95231</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt;   directional_consistency overlap_segments shared_track_length</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt; 1                       1                0                   0</span></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co">#&gt;   node_edge_collisions</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co">#&gt; 1                    0</span></span></code></pre></div>
+<p>Metrics describe the stored geometry before device-dependent arrow
+attachments and labels. A crossing is counted where one arrow passes
+from one side of another to the other side (see
+<code>?count_crossings</code>). Arrows that fork from or merge into a
+station, touch at a point, or share a section and leave it on the sides
+they entered are not crossings; an arrow that runs through a shared
+section and leaves on the other side crosses once. The refinement passes
+still compare contact points between routes, which also count forks and
+touches, so the two counts can differ on the same drawing. Overlaps are
+counted after straight runs are merged. Node–edge collisions count
+unrelated node/edge pairs less than half a grid unit apart.</p>
+<p>These diagnostics support engineering checks. They do not establish
+perceptual superiority, global optimality, or causal validity. Dense
+DAGs can have unavoidable crossings and shared tracks; large graphs may
+need multiple figures. A controlled readability study and broader
+algorithm comparison remain future work.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

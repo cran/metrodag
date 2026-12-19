@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Getting started with metrodag</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Getting started with metrodag</h1>
+
+
+
+<div id="what-you-will-make" class="section level2">
+<h2>What you will make</h2>
+<p>This guide takes you from a table of assumed causal relationships to
+a labelled figure that you can save for a manuscript. You only need
+basic R: no knowledge of igraph or manual node coordinates is
+required.</p>
+<p>Our illustrative question is whether smoking affects lung cancer,
+possibly through tar deposits in the lung. We assume that socioeconomic
+background affects both smoking and lung cancer. These are teaching
+assumptions, not findings about the real world. A DAG records the
+relationships you posit; metrodag chooses where to draw the variables
+and arrows.</p>
+</div>
+<div id="install-and-load-the-package" class="section level2">
+<h2>Install and load the package</h2>
+<p>Install the development version from GitHub. Include
+<code>build_vignettes = TRUE</code> if you want these guides available
+through R’s <code>vignette()</code> interface; building them also
+requires knitr, rmarkdown, and Pandoc.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;remotes&quot;</span>) <span class="co"># Once, if needed</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;hdbt/metrodag&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co"># Optional: install with locally browsable guides</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="co"># install.packages(c(&quot;knitr&quot;, &quot;rmarkdown&quot;))</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a><span class="co"># remotes::install_github(&quot;hdbt/metrodag&quot;, build_vignettes = TRUE)</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(metrodag)</span></code></pre></div>
+</div>
+<div id="write-down-the-arrows" class="section level2">
+<h2>1. Write down the arrows</h2>
+<p>Each row is one arrow, from the variable in <code>from</code> to the
+variable in <code>to</code>. Use short, stable identifiers in this
+table. You will add readable labels later.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>edges <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="at">from =</span> <span class="fu">c</span>(<span class="st">&quot;C&quot;</span>, <span class="st">&quot;C&quot;</span>, <span class="st">&quot;X&quot;</span>, <span class="st">&quot;X&quot;</span>, <span class="st">&quot;M&quot;</span>),</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">to   =</span> <span class="fu">c</span>(<span class="st">&quot;X&quot;</span>, <span class="st">&quot;Y&quot;</span>, <span class="st">&quot;M&quot;</span>, <span class="st">&quot;Y&quot;</span>, <span class="st">&quot;Y&quot;</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>)</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>edges</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt;   from to</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; 1    C  X</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; 2    C  Y</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; 3    X  M</span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; 4    X  Y</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; 5    M  Y</span></span></code></pre></div>
+<p>Here <code>C</code> denotes socioeconomic background, <code>X</code>
+cigarettes per day, <code>M</code> tar deposits, and <code>Y</code> lung
+cancer. <code>C -&gt; X</code> and <code>C -&gt; Y</code> encode a
+possible common cause of smoking and lung cancer.
+<code>X -&gt; M -&gt; Y</code> represents the proposed mediated pathway;
+<code>X -&gt; Y</code> allows a pathway that does not pass through
+<code>M</code>.</p>
+<p>Arrows specify direction, not effect size or sign. Missing arrows are
+also substantive assumptions. The graph must be directed and acyclic:
+feedback over time needs distinct variables for the different
+occasions.</p>
+</div>
+<div id="draw-the-graph" class="section level2">
+<h2>2. Draw the graph</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">metro_dag</span>(edges)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>p</span></code></pre></div>
+<div class="figure" style="text-align: center">
+<img role="img" aria-label="Four-node DAG: C points to X and Y; X points to M and Y; M points to Y." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnID8+CjxzdmcgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyB4bWxuczp4bGluaz0naHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluaycgd2lkdGg9JzUwNC4wMHB0JyBoZWlnaHQ9JzIxNi4wMHB0JyB2aWV3Qm94PScwIDAgNTA0LjAwIDIxNi4wMCc+CjxnIGNsYXNzPSdzdmdsaXRlJz4KPGRlZnM+CiAgPHN0eWxlIHR5cGU9J3RleHQvY3NzJz48IVtDREFUQVsKICAgIC5zdmdsaXRlIGxpbmUsIC5zdmdsaXRlIHBvbHlsaW5lLCAuc3ZnbGl0ZSBwb2x5Z29uLCAuc3ZnbGl0ZSBwYXRoLCAuc3ZnbGl0ZSByZWN0LCAuc3ZnbGl0ZSBjaXJjbGUgewogICAgICBmaWxsOiBub25lOwogICAgICBzdHJva2U6ICMwMDAwMDA7CiAgICAgIHN0cm9rZS1saW5lY2FwOiByb3VuZDsKICAgICAgc3Ryb2tlLWxpbmVqb2luOiByb3VuZDsKICAgICAgc3Ryb2tlLW1pdGVybGltaXQ6IDEwLjAwOwogICAgfQogICAgLnN2Z2xpdGUgdGV4dCB7CiAgICAgIHdoaXRlLXNwYWNlOiBwcmU7CiAgICB9CiAgICAuc3ZnbGl0ZSBnLmdseXBoZ3JvdXAgcGF0aCB7CiAgICAgIGZpbGw6IGluaGVyaXQ7CiAgICAgIHN0cm9rZTogbm9uZTsKICAgIH0KICBdXT48L3N0eWxlPgo8L2RlZnM+CjxyZWN0IHdpZHRoPScxMDAlJyBoZWlnaHQ9JzEwMCUnIHN0eWxlPSdzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7Jy8+CjxkZWZzPgogIDxjbGlwUGF0aCBpZD0nY3BNQzR3TUh3MU1EUXVNREI4TUM0d01Id3lNVFl1TURBPSc+CiAgICA8cmVjdCB4PScwLjAwJyB5PScwLjAwJyB3aWR0aD0nNTA0LjAwJyBoZWlnaHQ9JzIxNi4wMCcgLz4KICA8L2NsaXBQYXRoPgo8L2RlZnM+CjxnIGNsaXAtcGF0aD0ndXJsKCNjcE1DNHdNSHcxTURRdU1EQjhNQzR3TUh3eU1UWXVNREE9KSc+CjwvZz4KPGRlZnM+CiAgPGNsaXBQYXRoIGlkPSdjcE5qVXVPREY4TkRNNExqRTVmREF1TURCOE1qRTJMakF3Jz4KICAgIDxyZWN0IHg9JzY1LjgxJyB5PScwLjAwJyB3aWR0aD0nMzcyLjM4JyBoZWlnaHQ9JzIxNi4wMCcgLz4KICA8L2NsaXBQYXRoPgo8L2RlZnM+CjxnIGNsaXAtcGF0aD0ndXJsKCNjcE5qVXVPREY4TkRNNExqRTVmREF1TURCOE1qRTJMakF3KSc+CjxyZWN0IHg9JzY1LjgxJyB5PScwLjAwJyB3aWR0aD0nMzcyLjM4JyBoZWlnaHQ9JzIxNi4wMCcgc3R5bGU9J3N0cm9rZS13aWR0aDogMC4wMDsgc3Ryb2tlOiBub25lOyBmaWxsOiAjRkZGRkZGOycgLz4KPC9nPgo8ZyBjbGlwLXBhdGg9J3VybCgjY3BNQzR3TUh3MU1EUXVNREI4TUM0d01Id3lNVFl1TURBPSknPgo8cmVjdCB4PSc3OS45OCcgeT0nMTQuMTcnIHdpZHRoPSczNDQuMDMnIGhlaWdodD0nMTg3LjY1JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjAwOyBzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7JyAvPgo8cG9seWxpbmUgcG9pbnRzPScxNjIuMjQsMTE5LjU3IDE3My44MSwxMDguMDAgMTg5LjQ1LDEwOC4wMCAyMDUuMDksMTA4LjAwIDIwOS4zMCwxMDguMDAgMjE0Ljk3LDEwOC4wMCAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzE2Mi4yNCwxMTkuNTcgMTczLjgxLDEwOC4wMCAxODkuNDUsMTA4LjAwIDIwNS4wOSwxMDguMDAgMjA5LjMwLDEwOC4wMCAyMTQuOTcsMTA4LjAwICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTYzLjkzLDEyMy42NCAxNzMuODEsMTIzLjY0IDE4OS40NSwxMjMuNjQgMjA1LjA5LDEyMy42NCAyMjAuNzIsMTIzLjY0IDIzNi4zNiwxMjMuNjQgMjUyLjAwLDEyMy42NCAyNjcuNjQsMTIzLjY0IDI4My4yOCwxMjMuNjQgMjk4LjkxLDEyMy42NCAzMTQuNTUsMTIzLjY0IDMzMC4xOSwxMjMuNjQgMzM3Ljk5LDExNS44NCAzNDEuNDYsMTEyLjM3ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTYzLjkzLDEyMy42NCAxNzMuODEsMTIzLjY0IDE4OS40NSwxMjMuNjQgMjA1LjA5LDEyMy42NCAyMjAuNzIsMTIzLjY0IDIzNi4zNiwxMjMuNjQgMjUyLjAwLDEyMy42NCAyNjcuNjQsMTIzLjY0IDI4My4yOCwxMjMuNjQgMjk4LjkxLDEyMy42NCAzMTQuNTUsMTIzLjY0IDMzMC4xOSwxMjMuNjQgMzM3Ljk5LDExNS44NCAzNDEuNDYsMTEyLjM3ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMjg5LjAzLDEwOC4wMCAyOTguOTEsMTA4LjAwIDMxNC41NSwxMDguMDAgMzMwLjE5LDEwOC4wMCAzMzQuNzQsMTA4LjAwIDMzOS42NSwxMDguMDAgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAzLjU0OyBzdHJva2U6ICNGRkZGRkY7JyAvPgo8cG9seWxpbmUgcG9pbnRzPScyODkuMDMsMTA4LjAwIDI5OC45MSwxMDguMDAgMzE0LjU1LDEwOC4wMCAzMzAuMTksMTA4LjAwIDMzNC43NCwxMDguMDAgMzM5LjY1LDEwOC4wMCAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzIyNi40OCwxMDguMDAgMjM2LjM2LDEwOC4wMCAyNTIuMDAsMTA4LjAwIDI2Ny42NCwxMDguMDAgMjcxLjg1LDEwOC4wMCAyNzcuNTIsMTA4LjAwICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMjI2LjQ4LDEwOC4wMCAyMzYuMzYsMTA4LjAwIDI1Mi4wMCwxMDguMDAgMjY3LjY0LDEwOC4wMCAyNzEuODUsMTA4LjAwIDI3Ny41MiwxMDguMDAgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7JyAvPgo8cG9seWxpbmUgcG9pbnRzPScyMjQuNzksMTAzLjkzIDIzNi4zNiw5Mi4zNiAyNTIuMDAsOTIuMzYgMjY3LjY0LDkyLjM2IDI4My4yOCw5Mi4zNiAyOTguOTEsOTIuMzYgMzE0LjU1LDkyLjM2IDMzMC4xOSw5Mi4zNiAzMzcuOTksMTAwLjE2IDM0MS40NiwxMDMuNjMgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAzLjU0OyBzdHJva2U6ICNGRkZGRkY7JyAvPgo8cG9seWxpbmUgcG9pbnRzPScyMjQuNzksMTAzLjkzIDIzNi4zNiw5Mi4zNiAyNTIuMDAsOTIuMzYgMjY3LjY0LDkyLjM2IDI4My4yOCw5Mi4zNiAyOTguOTEsOTIuMzYgMzE0LjU1LDkyLjM2IDMzMC4xOSw5Mi4zNiAzMzcuOTksMTAwLjE2IDM0MS40NiwxMDMuNjMgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7JyAvPgo8cG9seWdvbiBwb2ludHM9JzIxNC45NywxMDguMDAgMjA5LjgzLDEwNS42MCAyMDkuODMsMTEwLjQwICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOyBmaWxsOiAjNTg2MzZEOycgLz4KPHBvbHlnb24gcG9pbnRzPSczNDEuNDYsMTEyLjM3IDMzNi44NCwxMTQuMDUgMzM5Ljc4LDExNi45OCAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgZmlsbDogIzU4NjM2RDsnIC8+Cjxwb2x5Z29uIHBvaW50cz0nMzM5LjY1LDEwOC4wMCAzMzUuMjAsMTA1LjkzIDMzNS4yMCwxMTAuMDcgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7IGZpbGw6ICM1ODYzNkQ7JyAvPgo8cG9seWdvbiBwb2ludHM9JzI3Ny41MiwxMDguMDAgMjcyLjM4LDEwNS42MCAyNzIuMzgsMTEwLjQwICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOyBmaWxsOiAjNTg2MzZEOycgLz4KPHBvbHlnb24gcG9pbnRzPSczNDEuNDYsMTAzLjYzIDMzOS43OCw5OS4wMiAzMzYuODQsMTAxLjk1ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOyBmaWxsOiAjNTg2MzZEOycgLz4KPGNpcmNsZSBjeD0nMTU4LjE3JyBjeT0nMTIzLjY0JyByPSc0LjI1JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjAyOyBzdHJva2U6ICMzNDQyNEQ7IGZpbGw6ICNGRkZGRkY7JyAvPgo8Y2lyY2xlIGN4PScyMjAuNzInIGN5PScxMDguMDAnIHI9JzQuMjUnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMDI7IHN0cm9rZTogIzM0NDI0RDsgZmlsbDogI0ZGRkZGRjsnIC8+CjxjaXJjbGUgY3g9JzI4My4yOCcgY3k9JzEwOC4wMCcgcj0nNC4yNScgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4wMjsgc3Ryb2tlOiAjMzQ0MjREOyBmaWxsOiAjRkZGRkZGOycgLz4KPGNpcmNsZSBjeD0nMzQ1LjgzJyBjeT0nMTA4LjAwJyByPSc0LjY4JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjAyOyBzdHJva2U6ICMzNDQyNEQ7IGZpbGw6ICNGRkZGRkY7JyAvPgo8dGV4dCB4PScxNTguMTcnIHk9JzEzOC4zMScgdGV4dC1hbmNob3I9J21pZGRsZScgc3R5bGU9J2ZvbnQtc2l6ZTogOS4xMHB4O2ZpbGw6ICMyNDI5MkU7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nNi41NnB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPkM8L3RleHQ+Cjx0ZXh0IHg9JzIxNS4xMycgeT0nOTkuODQnIHRleHQtYW5jaG9yPSdtaWRkbGUnIHN0eWxlPSdmb250LXNpemU6IDkuMTBweDtmaWxsOiAjMjQyOTJFOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzYuMDZweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5YPC90ZXh0Pgo8dGV4dCB4PScyOTUuMjMnIHk9JzEwNS41NScgdGV4dC1hbmNob3I9J21pZGRsZScgc3R5bGU9J2ZvbnQtc2l6ZTogOS4xMHB4O2ZpbGw6ICMyNDI5MkU7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nNy41OHB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPk08L3RleHQ+Cjx0ZXh0IHg9JzM1Ny40NScgeT0nMTExLjI1JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBzdHlsZT0nZm9udC1zaXplOiA5LjEwcHg7ZmlsbDogIzI0MjkyRTsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSc2LjA2cHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+WTwvdGV4dD4KPC9nPgo8L2c+Cjwvc3ZnPgo=" alt="Four-node DAG: C points to X and Y; X points to M and Y; M points to Y." />
+<p class="caption">
+The assumed graph, initially drawn using its short variable identifiers.
+</p>
+</div>
+<p>Layout and edge routing happen automatically.
+<code>metro_dag()</code> returns a ggplot object; printing it renders
+the diagram at the current device size. Lines can cross or share part of
+a route: only a station marker represents a variable, and only the
+supplied arrow endpoints define relationships.</p>
+</div>
+<div id="add-readable-names-and-the-research-target" class="section level2">
+<h2>3. Add readable names and the research target</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>display_labels <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="at">C =</span> <span class="st">&quot;Socioeconomic background&quot;</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">X =</span> <span class="st">&quot;Cigarettes per day&quot;</span>,</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">M =</span> <span class="st">&quot;Tar deposits&quot;</span>,</span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">Y =</span> <span class="st">&quot;Lung cancer&quot;</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>)</span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">metro_dag</span>(</span>
+<span id="cb5-9"><a href="#cb5-9" tabindex="-1"></a>  edges,</span>
+<span id="cb5-10"><a href="#cb5-10" tabindex="-1"></a>  <span class="at">labels =</span> display_labels,</span>
+<span id="cb5-11"><a href="#cb5-11" tabindex="-1"></a>  <span class="at">exposure =</span> <span class="st">&quot;X&quot;</span>,</span>
+<span id="cb5-12"><a href="#cb5-12" tabindex="-1"></a>  <span class="at">outcome =</span> <span class="st">&quot;Y&quot;</span></span>
+<span id="cb5-13"><a href="#cb5-13" tabindex="-1"></a>)</span>
+<span id="cb5-14"><a href="#cb5-14" tabindex="-1"></a>p</span></code></pre></div>
+<div class="figure" style="text-align: center">
+<img role="img" aria-label="The graph labels C as socioeconomic background, X as cigarettes per day, M as tar deposits, and Y as lung cancer. X and Y have filled role markers." src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnID8+CjxzdmcgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyB4bWxuczp4bGluaz0naHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluaycgd2lkdGg9JzUwNC4wMHB0JyBoZWlnaHQ9JzIxNi4wMHB0JyB2aWV3Qm94PScwIDAgNTA0LjAwIDIxNi4wMCc+CjxnIGNsYXNzPSdzdmdsaXRlJz4KPGRlZnM+CiAgPHN0eWxlIHR5cGU9J3RleHQvY3NzJz48IVtDREFUQVsKICAgIC5zdmdsaXRlIGxpbmUsIC5zdmdsaXRlIHBvbHlsaW5lLCAuc3ZnbGl0ZSBwb2x5Z29uLCAuc3ZnbGl0ZSBwYXRoLCAuc3ZnbGl0ZSByZWN0LCAuc3ZnbGl0ZSBjaXJjbGUgewogICAgICBmaWxsOiBub25lOwogICAgICBzdHJva2U6ICMwMDAwMDA7CiAgICAgIHN0cm9rZS1saW5lY2FwOiByb3VuZDsKICAgICAgc3Ryb2tlLWxpbmVqb2luOiByb3VuZDsKICAgICAgc3Ryb2tlLW1pdGVybGltaXQ6IDEwLjAwOwogICAgfQogICAgLnN2Z2xpdGUgdGV4dCB7CiAgICAgIHdoaXRlLXNwYWNlOiBwcmU7CiAgICB9CiAgICAuc3ZnbGl0ZSBnLmdseXBoZ3JvdXAgcGF0aCB7CiAgICAgIGZpbGw6IGluaGVyaXQ7CiAgICAgIHN0cm9rZTogbm9uZTsKICAgIH0KICBdXT48L3N0eWxlPgo8L2RlZnM+CjxyZWN0IHdpZHRoPScxMDAlJyBoZWlnaHQ9JzEwMCUnIHN0eWxlPSdzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7Jy8+CjxkZWZzPgogIDxjbGlwUGF0aCBpZD0nY3BNQzR3TUh3MU1EUXVNREI4TUM0d01Id3lNVFl1TURBPSc+CiAgICA8cmVjdCB4PScwLjAwJyB5PScwLjAwJyB3aWR0aD0nNTA0LjAwJyBoZWlnaHQ9JzIxNi4wMCcgLz4KICA8L2NsaXBQYXRoPgo8L2RlZnM+CjxnIGNsaXAtcGF0aD0ndXJsKCNjcE1DNHdNSHcxTURRdU1EQjhNQzR3TUh3eU1UWXVNREE9KSc+CjwvZz4KPGRlZnM+CiAgPGNsaXBQYXRoIGlkPSdjcE9UQXVOVEI4TkRFekxqVXdmREF1TURCOE1qRTJMakF3Jz4KICAgIDxyZWN0IHg9JzkwLjUwJyB5PScwLjAwJyB3aWR0aD0nMzIzLjAxJyBoZWlnaHQ9JzIxNi4wMCcgLz4KICA8L2NsaXBQYXRoPgo8L2RlZnM+CjxnIGNsaXAtcGF0aD0ndXJsKCNjcE9UQXVOVEI4TkRFekxqVXdmREF1TURCOE1qRTJMakF3KSc+CjxyZWN0IHg9JzkwLjUwJyB5PScwLjAwJyB3aWR0aD0nMzIzLjAxJyBoZWlnaHQ9JzIxNi4wMCcgc3R5bGU9J3N0cm9rZS13aWR0aDogMC4wMDsgc3Ryb2tlOiBub25lOyBmaWxsOiAjRkZGRkZGOycgLz4KPC9nPgo8ZyBjbGlwLXBhdGg9J3VybCgjY3BNQzR3TUh3MU1EUXVNREI4TUM0d01Id3lNVFl1TURBPSknPgo8cmVjdCB4PScxMDQuNjcnIHk9JzE0LjE3JyB3aWR0aD0nMjk0LjY2JyBoZWlnaHQ9JzE2MC43Micgc3R5bGU9J3N0cm9rZS13aWR0aDogMC4wMDsgc3Ryb2tlOiBub25lOyBmaWxsOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTc1LjcxLDEwMy44NiAxODUuMDMsOTQuNTQgMTk4LjQzLDk0LjU0IDIxMS44Miw5NC41NCAyMTMuNzksOTQuNTQgMjE5LjQ2LDk0LjU0ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTc1LjcxLDEwMy44NiAxODUuMDMsOTQuNTQgMTk4LjQzLDk0LjU0IDIxMS44Miw5NC41NCAyMTMuNzksOTQuNTQgMjE5LjQ2LDk0LjU0ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMTc3LjM5LDEwNy45MyAxODUuMDMsMTA3LjkzIDE5OC40MywxMDcuOTMgMjExLjgyLDEwNy45MyAyMjUuMjEsMTA3LjkzIDIzOC42MSwxMDcuOTMgMjUyLjAwLDEwNy45MyAyNjUuMzksMTA3LjkzIDI3OC43OSwxMDcuOTMgMjkyLjE4LDEwNy45MyAzMDUuNTcsMTA3LjkzIDMxOC45NywxMDcuOTMgMzI0LjUyLDEwMi4zOCAzMjcuOTksOTguOTEgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAzLjU0OyBzdHJva2U6ICNGRkZGRkY7JyAvPgo8cG9seWxpbmUgcG9pbnRzPScxNzcuMzksMTA3LjkzIDE4NS4wMywxMDcuOTMgMTk4LjQzLDEwNy45MyAyMTEuODIsMTA3LjkzIDIyNS4yMSwxMDcuOTMgMjM4LjYxLDEwNy45MyAyNTIuMDAsMTA3LjkzIDI2NS4zOSwxMDcuOTMgMjc4Ljc5LDEwNy45MyAyOTIuMTgsMTA3LjkzIDMwNS41NywxMDcuOTMgMzE4Ljk3LDEwNy45MyAzMjQuNTIsMTAyLjM4IDMyNy45OSw5OC45MSAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzI4NC41NCw5NC41NCAyOTIuMTgsOTQuNTQgMzA1LjU3LDk0LjU0IDMxOC45Nyw5NC41NCAzMjEuMjcsOTQuNTQgMzI2LjE4LDk0LjU0ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMjg0LjU0LDk0LjU0IDI5Mi4xOCw5NC41NCAzMDUuNTcsOTQuNTQgMzE4Ljk3LDk0LjU0IDMyMS4yNyw5NC41NCAzMjYuMTgsOTQuNTQgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7JyAvPgo8cG9seWxpbmUgcG9pbnRzPScyMzAuOTcsOTQuNTQgMjM4LjYxLDk0LjU0IDI1Mi4wMCw5NC41NCAyNjUuMzksOTQuNTQgMjY3LjM2LDk0LjU0IDI3My4wMyw5NC41NCAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDMuNTQ7IHN0cm9rZTogI0ZGRkZGRjsnIC8+Cjxwb2x5bGluZSBwb2ludHM9JzIzMC45Nyw5NC41NCAyMzguNjEsOTQuNTQgMjUyLjAwLDk0LjU0IDI2NS4zOSw5NC41NCAyNjcuMzYsOTQuNTQgMjczLjAzLDk0LjU0ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMjI5LjI4LDkwLjQ3IDIzOC42MSw4MS4xNCAyNTIuMDAsODEuMTQgMjY1LjM5LDgxLjE0IDI3OC43OSw4MS4xNCAyOTIuMTgsODEuMTQgMzA1LjU3LDgxLjE0IDMxOC45Nyw4MS4xNCAzMjQuNTIsODYuNjkgMzI3Ljk5LDkwLjE3ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMy41NDsgc3Ryb2tlOiAjRkZGRkZGOycgLz4KPHBvbHlsaW5lIHBvaW50cz0nMjI5LjI4LDkwLjQ3IDIzOC42MSw4MS4xNCAyNTIuMDAsODEuMTQgMjY1LjM5LDgxLjE0IDI3OC43OSw4MS4xNCAyOTIuMTgsODEuMTQgMzA1LjU3LDgxLjE0IDMxOC45Nyw4MS4xNCAzMjQuNTIsODYuNjkgMzI3Ljk5LDkwLjE3ICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOycgLz4KPHBvbHlnb24gcG9pbnRzPScyMTkuNDYsOTQuNTQgMjE0LjMyLDkyLjE0IDIxNC4zMiw5Ni45MyAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgZmlsbDogIzU4NjM2RDsnIC8+Cjxwb2x5Z29uIHBvaW50cz0nMzI3Ljk5LDk4LjkxIDMyMy4zOCwxMDAuNTggMzI2LjMxLDEwMy41MiAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgZmlsbDogIzU4NjM2RDsnIC8+Cjxwb2x5Z29uIHBvaW50cz0nMzI2LjE4LDk0LjU0IDMyMS43Myw5Mi40NiAzMjEuNzMsOTYuNjEgJyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjI4OyBzdHJva2U6ICM1ODYzNkQ7IGZpbGw6ICM1ODYzNkQ7JyAvPgo8cG9seWdvbiBwb2ludHM9JzI3My4wMyw5NC41NCAyNjcuODksOTIuMTQgMjY3Ljg5LDk2LjkzICcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4yODsgc3Ryb2tlOiAjNTg2MzZEOyBmaWxsOiAjNTg2MzZEOycgLz4KPHBvbHlnb24gcG9pbnRzPSczMjcuOTksOTAuMTcgMzI2LjMxLDg1LjU1IDMyMy4zOCw4OC40OSAnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMjg7IHN0cm9rZTogIzU4NjM2RDsgZmlsbDogIzU4NjM2RDsnIC8+CjxjaXJjbGUgY3g9JzE3MS42NCcgY3k9JzEwNy45Mycgcj0nNC4yNScgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4wMjsgc3Ryb2tlOiAjMzQ0MjREOyBmaWxsOiAjRkZGRkZGOycgLz4KPGNpcmNsZSBjeD0nMjI1LjIxJyBjeT0nOTQuNTQnIHI9JzQuMjUnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDEuMDI7IHN0cm9rZTogIzAwNzJCMjsgZmlsbDogIzAwNzJCMjsnIC8+CjxjaXJjbGUgY3g9JzI3OC43OScgY3k9Jzk0LjU0JyByPSc0LjI1JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAxLjAyOyBzdHJva2U6ICMzNDQyNEQ7IGZpbGw6ICNGRkZGRkY7JyAvPgo8Y2lyY2xlIGN4PSczMzIuMzYnIGN5PSc5NC41NCcgcj0nNC42OCcgc3R5bGU9J3N0cm9rZS13aWR0aDogMS4wMjsgc3Ryb2tlOiAjRDU1RTAwOyBmaWxsOiAjRDU1RTAwOycgLz4KPHRleHQgeD0nMTcxLjY0JyB5PScxMjIuNjAnIHRleHQtYW5jaG9yPSdtaWRkbGUnIHN0eWxlPSdmb250LXNpemU6IDkuMTBweDtmaWxsOiAjMjQyOTJFOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzYxLjY5cHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+U29jaW9lY29ub21pYzwvdGV4dD4KPHRleHQgeD0nMTcxLjY0JyB5PScxMzQuMDcnIHRleHQtYW5jaG9yPSdtaWRkbGUnIHN0eWxlPSdmb250LXNpemU6IDkuMTBweDtmaWxsOiAjMjQyOTJFOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzQ3LjU2cHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+YmFja2dyb3VuZDwvdGV4dD4KPHRleHQgeD0nMjAzLjU0JyB5PSc3NC45MCcgdGV4dC1hbmNob3I9J21pZGRsZScgc3R5bGU9J2ZvbnQtc2l6ZTogOS4xMHB4O2ZpbGw6ICMyNDI5MkU7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nNDEuNDdweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5DaWdhcmV0dGVzPC90ZXh0Pgo8dGV4dCB4PScyMDMuNTQnIHk9Jzg2LjM3JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBzdHlsZT0nZm9udC1zaXplOiA5LjEwcHg7ZmlsbDogIzI0MjkyRTsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSczMC4zNnB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPnBlciBkYXk8L3RleHQ+Cjx0ZXh0IHg9JzI3OC43OScgeT0nNjEuMjknIHRleHQtYW5jaG9yPSdtaWRkbGUnIHN0eWxlPSdmb250LXNpemU6IDkuMTBweDtmaWxsOiAjMjQyOTJFOyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzEyLjY0cHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+VGFyPC90ZXh0Pgo8dGV4dCB4PScyNzguNzknIHk9JzcyLjc3JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBzdHlsZT0nZm9udC1zaXplOiA5LjEwcHg7ZmlsbDogIzI0MjkyRTsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSczMy44OXB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPmRlcG9zaXRzPC90ZXh0Pgo8dGV4dCB4PSczNjYuMDAnIHk9Jzk3Ljc5JyB0ZXh0LWFuY2hvcj0nbWlkZGxlJyBzdHlsZT0nZm9udC1zaXplOiA5LjEwcHg7ZmlsbDogIzI0MjkyRTsgZm9udC1mYW1pbHk6ICJBcmlhbCI7JyB0ZXh0TGVuZ3RoPSc1MC4wOXB4JyBsZW5ndGhBZGp1c3Q9J3NwYWNpbmdBbmRHbHlwaHMnPkx1bmcgY2FuY2VyPC90ZXh0Pgo8cmVjdCB4PScxNjYuNDMnIHk9JzE5MC40OScgd2lkdGg9JzExLjM0JyBoZWlnaHQ9JzExLjM0JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjAwOyBzdHJva2U6IG5vbmU7IGZpbGw6ICNGRkZGRkY7JyAvPgo8Y2lyY2xlIGN4PScxNzIuMTAnIGN5PScxOTYuMTYnIHI9JzMuMjYnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuNjA7IHN0cm9rZTogIzAwNzJCMjsgZmlsbDogIzAwNzJCMjsnIC8+CjxyZWN0IHg9JzIyNy40MicgeT0nMTkwLjQ5JyB3aWR0aD0nMTEuMzQnIGhlaWdodD0nMTEuMzQnIHN0eWxlPSdzdHJva2Utd2lkdGg6IDAuMDA7IHN0cm9rZTogbm9uZTsgZmlsbDogI0ZGRkZGRjsnIC8+CjxjaXJjbGUgY3g9JzIzMy4wOScgY3k9JzE5Ni4xNicgcj0nMy4yNicgc3R5bGU9J3N0cm9rZS13aWR0aDogMC42MDsgc3Ryb2tlOiAjRDU1RTAwOyBmaWxsOiAjRDU1RTAwOycgLz4KPHJlY3QgeD0nMjg3LjA1JyB5PScxOTAuNDknIHdpZHRoPScxMS4zNCcgaGVpZ2h0PScxMS4zNCcgc3R5bGU9J3N0cm9rZS13aWR0aDogMC4wMDsgc3Ryb2tlOiBub25lOyBmaWxsOiAjRkZGRkZGOycgLz4KPGNpcmNsZSBjeD0nMjkyLjcyJyBjeT0nMTk2LjE2JyByPSczLjI2JyBzdHlsZT0nc3Ryb2tlLXdpZHRoOiAwLjYwOyBzdHJva2U6ICMzNDQyNEQ7IGZpbGw6ICNGRkZGRkY7JyAvPgo8dGV4dCB4PScxODIuMjUnIHk9JzE5OS4wMicgc3R5bGU9J2ZvbnQtc2l6ZTogOC4wMHB4OyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzMzLjgzcHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+RXhwb3N1cmU8L3RleHQ+Cjx0ZXh0IHg9JzI0My4yNCcgeT0nMTk5LjAyJyBzdHlsZT0nZm9udC1zaXplOiA4LjAwcHg7IGZvbnQtZmFtaWx5OiAiQXJpYWwiOycgdGV4dExlbmd0aD0nMzIuNDdweCcgbGVuZ3RoQWRqdXN0PSdzcGFjaW5nQW5kR2x5cGhzJz5PdXRjb21lPC90ZXh0Pgo8dGV4dCB4PSczMDIuODcnIHk9JzE5OS4wMicgc3R5bGU9J2ZvbnQtc2l6ZTogOC4wMHB4OyBmb250LWZhbWlseTogIkFyaWFsIjsnIHRleHRMZW5ndGg9JzM0LjcwcHgnIGxlbmd0aEFkanVzdD0nc3BhY2luZ0FuZEdseXBocyc+T2JzZXJ2ZWQ8L3RleHQ+CjwvZz4KPC9nPgo8L3N2Zz4K" alt="The graph labels C as socioeconomic background, X as cigarettes per day, M as tar deposits, and Y as lung cancer. X and Y have filled role markers." />
+<p class="caption">
+The same graph with readable labels and an explicit exposure and
+outcome.
+</p>
+</div>
+<p>The names of <code>display_labels</code> match the identifiers in
+<code>edges</code>. Changing a display label does not rename the
+variable. Arguments such as <code>exposure</code>, <code>outcome</code>,
+and <code>adjusted</code> always use identifiers, so write
+<code>exposure = &quot;X&quot;</code>, not
+<code>exposure = &quot;Cigarettes per day&quot;</code>.</p>
+<p>The filled exposure and outcome markers describe your chosen research
+target. An ordinary hollow circle denotes an observed variable without
+another selected role. It does not mean the variable is irrelevant. In
+particular, <code>M</code> does not need a special mediator marker: its
+proposed position in the graph is visible from the arrows. Adjustment
+annotations and unobserved variables are covered in <a href="analysis-views.html">Variables, adjustment sets, and analysis
+views</a>.</p>
+</div>
+<div id="check-and-save-the-figure" class="section level2">
+<h2>4. Check and save the figure</h2>
+<p>Check the size and format you intend to export. Width is in
+millimetres by default; 180 mm is an example two-column width, not a
+universal journal rule.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>report <span class="ot">&lt;-</span> <span class="fu">diagnose_metro_dag</span>(p, <span class="at">width =</span> <span class="dv">180</span>, <span class="at">device =</span> <span class="st">&quot;pdf&quot;</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>report</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; &lt;metrodag_diagnostics&gt; clear; 179.9 x 111.8 mm (pdf)</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>report<span class="sc">$</span>issues</span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; [1] panel      type       severity   node       other_node from       to        </span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; [8] message    suggestion</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; &lt;0 rows&gt; (or 0-length row.names)</span></span></code></pre></div>
+<p><code>report$ok</code> is <code>FALSE</code> if a rendering error is
+detected. Warnings still need inspection even when it is
+<code>TRUE</code>. This checks the drawing, not the causal assumptions
+or the appropriateness of an adjustment set.</p>
+<p>The following exports actually run when this guide is built. They use
+a temporary directory so trying the example will not overwrite your own
+figures.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>figure_dir <span class="ot">&lt;-</span> <span class="fu">tempdir</span>()</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">save_metro_dag</span>(<span class="st">&quot;smoking.pdf&quot;</span>, p, <span class="at">path =</span> figure_dir, <span class="at">width =</span> <span class="dv">180</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="fu">save_metro_dag</span>(<span class="st">&quot;smoking.svg&quot;</span>, p, <span class="at">path =</span> figure_dir, <span class="at">width =</span> <span class="dv">180</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="fu">save_metro_dag</span>(<span class="st">&quot;smoking.png&quot;</span>, p, <span class="at">path =</span> figure_dir, <span class="at">width =</span> <span class="dv">180</span>, <span class="at">dpi =</span> <span class="dv">300</span>)</span></code></pre></div>
+<p>For your project, create a permanent directory and pass its name as
+<code>path</code>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="fu">dir.create</span>(<span class="st">&quot;figures&quot;</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="fu">save_metro_dag</span>(<span class="st">&quot;smoking.pdf&quot;</span>, p, <span class="at">path =</span> <span class="st">&quot;figures&quot;</span>, <span class="at">width =</span> <span class="dv">180</span>)</span></code></pre></div>
+<p>PDF and SVG retain vector lines and text. PNG is a raster image; its
+resolution depends on <code>dpi</code>. The export function chooses a
+height if you omit it and recalculates labels on the export device.
+Always inspect the saved file at its intended printed size. See <a href="publication.html">Preparing figures for publication</a> for
+dimensions, fonts, alternative styles, and troubleshooting.</p>
+</div>
+<div id="already-have-a-graph" class="section level2">
+<h2>Already have a graph?</h2>
+<p>You can enter the same graph in several ways:</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">Your starting point</th>
+<th align="left">Input to <code>metro_dag()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">An edge table</td>
+<td align="left">A data frame with <code>from</code> and <code>to</code>
+columns</td>
+</tr>
+<tr class="even">
+<td align="left">An edge matrix</td>
+<td align="left">A two-column matrix of variable identifiers</td>
+</tr>
+<tr class="odd">
+<td align="left">Separate node and edge tables</td>
+<td align="left">Construct the graph with
+<code>metro_graph(nodes, edges)</code></td>
+</tr>
+<tr class="even">
+<td align="left">A named binary adjacency matrix</td>
+<td align="left">Construct the graph with
+<code>metro_graph_from_adjacency(adjacency)</code></td>
+</tr>
+<tr class="odd">
+<td align="left">An igraph graph</td>
+<td align="left">A directed, simple, acyclic <code>igraph</code>
+object</td>
+</tr>
+<tr class="even">
+<td align="left">A tidygraph graph</td>
+<td align="left">A directed acyclic <code>tbl_graph</code>, in either
+active context</td>
+</tr>
+<tr class="odd">
+<td align="left">A DAGitty model</td>
+<td align="left">A <code>dagitty</code> DAG with directed edges and
+supported node statuses</td>
+</tr>
+<tr class="even">
+<td align="left">A ggdag model</td>
+<td align="left">A <code>tidy_dagitty</code> object whose plotting data
+agrees with its embedded DAG</td>
+</tr>
+<tr class="odd">
+<td align="left">A diagram you want to reuse</td>
+<td align="left">The <code>metrodag_layout</code> stored on an existing
+plot</td>
+</tr>
+</tbody>
+</table>
+<p>For example, this uses igraph without changing the graph’s causal
+structure:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>g <span class="ot">&lt;-</span> igraph<span class="sc">::</span><span class="fu">graph_from_data_frame</span>(edges, <span class="at">directed =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>from_igraph <span class="ot">&lt;-</span> <span class="fu">metro_dag</span>(g, <span class="at">labels =</span> display_labels,</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="at">exposure =</span> <span class="st">&quot;X&quot;</span>, <span class="at">outcome =</span> <span class="st">&quot;Y&quot;</span>)</span></code></pre></div>
+<p>An edge list cannot declare a variable that has no arrows. Use a node
+table to retain isolated variables and display metadata:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>nodes <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  <span class="at">name =</span> <span class="fu">c</span>(<span class="st">&quot;C&quot;</span>, <span class="st">&quot;X&quot;</span>, <span class="st">&quot;M&quot;</span>, <span class="st">&quot;Y&quot;</span>, <span class="st">&quot;I&quot;</span>),</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="at">label =</span> <span class="fu">c</span>(<span class="fu">unname</span>(display_labels[<span class="fu">c</span>(<span class="st">&quot;C&quot;</span>, <span class="st">&quot;X&quot;</span>, <span class="st">&quot;M&quot;</span>, <span class="st">&quot;Y&quot;</span>)]), <span class="st">&quot;Isolated variable&quot;</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>)</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>with_isolate <span class="ot">&lt;-</span> <span class="fu">metro_graph</span>(nodes, edges)</span></code></pre></div>
+<p>The returned graph works with <code>metro_dag()</code> and the other
+graph entry points. An adjacency matrix must use the explicit
+<code>metro_graph_from_adjacency()</code> constructor: a matrix passed
+directly to <code>metro_dag()</code> is always interpreted as a
+two-column edge list, including a 2 by 2 matrix. In an adjacency matrix,
+row A, column B equal to 1 means <code>A -&gt; B</code>; rows and
+columns must name the same variables, and weights other than 0 or 1 are
+unsupported.</p>
+<p>DAGitty and ggdag inputs require their optional packages. Their
+original coordinates are replaced with metrodag’s layout. See the import
+example and supported statuses in the <a href="analysis-views.html#starting-from-dagitty">analysis guide</a>.
+Inconsistent ggdag plotting data and embedded graph metadata are
+rejected; converting a plotting table alone would discard causal
+information.</p>
+</div>
+<div id="where-to-go-next" class="section level2">
+<h2>Where to go next</h2>
+<ul>
+<li><a href="analysis-views.html">Variables, adjustment sets, and
+analysis views</a>: distinguish observability from adjustment, reuse a
+layout, compare analyses, and check a total-effect adjustment set with
+DAGitty.</li>
+<li><a href="publication.html">Preparing figures for publication</a>:
+tailor labels, styles, temporal ranks, alignment, and exports to the
+space available.</li>
+<li><a href="algorithm.html">Algorithm and constraints</a>: understand
+the layout heuristic, its diagnostics, and its limitations.</li>
+<li><a href="https://github.com/hdbt/metrodag/blob/main/inst/benchmarks/REPORT.md">Six
+annotated examples</a>: inspect larger social and environmental research
+diagrams and their complete generation script.</li>
+</ul>
+<p>For an individual argument, use <code>?metro_dag</code>,
+<code>?plot_metro_dag</code>, or <code>?save_metro_dag</code>. If you
+installed the vignettes, <code>browseVignettes(&quot;metrodag&quot;)</code> lists
+the guides in R.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
